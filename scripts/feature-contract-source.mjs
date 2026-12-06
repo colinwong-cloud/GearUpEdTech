@@ -656,7 +656,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "growth",
       priority: "high",
       title: "Soft #264 practice stamp off-period visibility and enrol rules",
-      evidence_commits: ["8d3e1f4", "ddbe68e"],
+      evidence_commits: ["55ae2b3"],
       checks: [
         { type: "file_exists", path: "supabase_stamp_card_off_rules_264.sql" },
         {
@@ -1422,7 +1422,7 @@ export const FEATURE_CONTRACT_BASE = {
         },
         {
           type: "file_contains",
-          path: "src/app/admin/business-kpi-charts.tsx",
+          path: "src/lib/admin-business-monthly.ts",
           snippet: "暫無家長儀表板瀏覽記錄",
         },
         {
