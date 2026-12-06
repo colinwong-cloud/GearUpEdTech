@@ -1404,7 +1404,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "admin",
       priority: "critical",
       title: "Admin business KPI 12-month charts timeout + Recharts + parent view log",
-      evidence_commits: [],
+      evidence_commits: ["a7eecc0"],
       checks: [
         { type: "file_exists", path: "src/app/admin/business-kpi-charts.tsx" },
         { type: "file_exists", path: "src/lib/admin-business-monthly.ts" },
