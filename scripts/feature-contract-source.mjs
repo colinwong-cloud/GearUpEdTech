@@ -656,7 +656,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "growth",
       priority: "high",
       title: "Soft #264 practice stamp off-period visibility and enrol rules",
-      evidence_commits: ["8d3e1f4", "ddbe68e"],
+      evidence_commits: ["55ae2b3"],
       checks: [
         { type: "file_exists", path: "supabase_stamp_card_off_rules_264.sql" },
         {
@@ -1396,6 +1396,40 @@ export const FEATURE_CONTRACT_BASE = {
         { type: "file_exists", path: "src/app/api/admin/business-today/route.ts" },
         { type: "file_exists", path: "src/app/api/admin/business-monthly/route.ts" },
         { type: "file_exists", path: "src/app/api/admin/business-school-details/route.ts" },
+      ],
+    },
+    {
+      id: "admin-kpi-twelve-month-charts-265",
+      month: "2026-12",
+      category: "admin",
+      priority: "critical",
+      title: "Admin business KPI 12-month charts timeout + Recharts + parent view log",
+      evidence_commits: ["a7eecc0"],
+      checks: [
+        { type: "file_exists", path: "src/app/admin/business-kpi-charts.tsx" },
+        { type: "file_exists", path: "src/lib/admin-business-monthly.ts" },
+        { type: "file_exists", path: "src/lib/log-parent-dashboard-view.ts" },
+        { type: "file_exists", path: "supabase_log_parent_dashboard_view_boolean_return.sql" },
+        {
+          type: "file_contains",
+          path: "src/lib/admin-business-monthly.ts",
+          snippet: "圖表載入逾時，請重試",
+        },
+        {
+          type: "file_contains",
+          path: "src/app/api/admin/business-monthly/route.ts",
+          snippet: "ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/admin-business-monthly.ts",
+          snippet: "暫無家長儀表板瀏覽記錄",
+        },
+        {
+          type: "file_contains",
+          path: "src/app/page.tsx",
+          snippet: "logParentDashboardView",
+        },
       ],
     },
     {

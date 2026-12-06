@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE,
+  isStatementTimeoutMessage,
+  normalizeTrendRow,
+  shouldRejectTrendAsTimeoutSkeleton,
+  type MonthlyTrendLoadStatus,
+} from "@/lib/admin-business-monthly";
+import { buildDegradedTrend12m } from "@/lib/admin-business-monthly-trend-fallback";
 import { requireAdminSession } from "@/lib/server/admin-session";
 
 /* Heavy RPC: allow Vercel long enough to wait for PostgREST (monthly can run ~10–60s after SQL fix). */
@@ -29,10 +37,6 @@ type TrendRow = {
 
 const HK_OFFSET_MS = 8 * 60 * 60 * 1000;
 const PAGE_SIZE = 1000;
-
-function isStatementTimeoutMessage(message: string): boolean {
-  return /statement timeout|canceling statement due to statement timeout/i.test(message);
-}
 
 function formatUtcDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -303,6 +307,7 @@ export async function POST(req: NextRequest) {
   }
   const admin = createClient(url, key);
   let payload: MonthlySummaryPayload;
+  let trendLoadStatus: MonthlyTrendLoadStatus = "rpc";
   const { data, error } = await admin.rpc("admin_business_monthly_summary");
   if (error) {
     if (/admin_business_monthly_summary/i.test(error.message)) {
@@ -317,12 +322,48 @@ export async function POST(req: NextRequest) {
 
     if (isStatementTimeoutMessage(error.message || "")) {
       payload = await buildTimeoutSafeMonthlyPayload(admin);
+      try {
+        payload.trend_12m = await buildDegradedTrend12m(admin);
+        trendLoadStatus = "degraded";
+      } catch {
+        payload.trend_12m = [];
+        trendLoadStatus = "unavailable";
+      }
     } else {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
   } else {
     payload = (data as MonthlySummaryPayload | null) ?? {};
+    trendLoadStatus = "rpc";
   }
+
+  const trendRows = (Array.isArray(payload.trend_12m) ? payload.trend_12m : []).map(
+    (row) => normalizeTrendRow(row as Record<string, unknown>)
+  );
+  if (
+    shouldRejectTrendAsTimeoutSkeleton({
+      trend: trendRows,
+      alltimeStudents: Number(payload.alltime_students ?? 0),
+      mtNewStudents: Number(payload.mt_new_students ?? 0),
+      trendLoadStatus,
+    })
+  ) {
+    return NextResponse.json(
+      { error: ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE, code: "monthly_trend_timeout" },
+      { status: 504 }
+    );
+  }
+
+  if (trendLoadStatus === "unavailable" || trendRows.length === 0) {
+    return NextResponse.json(
+      { error: ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE, code: "monthly_trend_timeout" },
+      { status: 504 }
+    );
+  }
+
+  payload.trend_12m = trendRows;
+  payload.trend_load_status = trendLoadStatus;
+  payload.trend_charts_available = true;
 
   const trend = Array.isArray(payload.trend_12m) ? payload.trend_12m : [];
 
@@ -423,5 +464,11 @@ export async function POST(req: NextRequest) {
     payload.mt_new_paid_tier_users = payload.mt_new_paid_tier_users ?? 0;
   }
 
-  return NextResponse.json({ data: payload });
+  return NextResponse.json({
+    data: {
+      ...payload,
+      trend_load_status: trendLoadStatus,
+      trend_charts_available: true,
+    },
+  });
 }

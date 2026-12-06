@@ -2,25 +2,28 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE,
+  parentDashboardViewsAllZero,
+} from "@/lib/admin-business-monthly";
 
-const ResponsiveContainer = dynamic(
-  () => import("recharts").then((m) => m.ResponsiveContainer),
+const BusinessKpiTrendCharts = dynamic(
+  () =>
+    import("./business-kpi-charts").then((m) => ({
+      default: m.BusinessKpiTrendCharts,
+    })),
   { ssr: false }
 );
-const ComposedChart = dynamic(
-  () => import("recharts").then((m) => m.ComposedChart),
-  { ssr: false }
-);
-const Bar = dynamic(() => import("recharts").then((m) => m.Bar), { ssr: false });
-const Line = dynamic(() => import("recharts").then((m) => m.Line), { ssr: false });
-const XAxis = dynamic(() => import("recharts").then((m) => m.XAxis), { ssr: false });
-const YAxis = dynamic(() => import("recharts").then((m) => m.YAxis), { ssr: false });
-const CartesianGrid = dynamic(
-  () => import("recharts").then((m) => m.CartesianGrid),
-  { ssr: false }
-);
-const Tooltip = dynamic(() => import("recharts").then((m) => m.Tooltip), { ssr: false });
-const Legend = dynamic(() => import("recharts").then((m) => m.Legend), { ssr: false });
 
 type TodayPayload = {
   hkt_date: string;
@@ -76,6 +79,8 @@ type MonthlyPayload = {
   alltime_session_answers: number;
   trend_12m: TrendPoint[];
   available_districts: string[];
+  trend_load_status?: "rpc" | "degraded" | "unavailable";
+  trend_charts_available?: boolean;
 };
 
 type SchoolDetailsPayload = {
@@ -130,6 +135,7 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
   const [sLoading, setSLoading] = useState(false);
   const [tErr, setTErr] = useState("");
   const [mErr, setMErr] = useState("");
+  const [mTrendChartsUnavailable, setMTrendChartsUnavailable] = useState(false);
   const [sErr, setSErr] = useState("");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("");
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>("__all__");
@@ -158,6 +164,7 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
   const loadMonthly = useCallback(async () => {
     setMLoading(true);
     setMErr("");
+    setMTrendChartsUnavailable(false);
     try {
       const res = await fetch("/api/admin/business-monthly", {
         method: "POST",
@@ -166,9 +173,30 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
           ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
         },
       });
-      const j = (await res.json()) as { data?: MonthlyPayload; error?: string };
-      if (!res.ok) throw new Error(j.error || "無法載入");
-      setMonthly((j.data as MonthlyPayload) ?? null);
+      const j = (await res.json()) as {
+        data?: MonthlyPayload;
+        error?: string;
+        code?: string;
+      };
+      if (!res.ok) {
+        if (
+          res.status === 504 ||
+          j.code === "monthly_trend_timeout" ||
+          j.error === ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE
+        ) {
+          setMTrendChartsUnavailable(true);
+          setMErr(ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE);
+          setMonthly(null);
+          return;
+        }
+        throw new Error(j.error || "無法載入");
+      }
+      const data = (j.data as MonthlyPayload) ?? null;
+      if (data?.trend_charts_available === false) {
+        setMTrendChartsUnavailable(true);
+        setMErr(ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE);
+      }
+      setMonthly(data);
     } catch (e) {
       setMErr(e instanceof Error ? e.message : "載入失敗");
     } finally {
@@ -238,6 +266,11 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
         paid_tier_new_users: row.paid_tier_new_users ?? 0,
       }));
   }, [monthly]);
+
+  const parentViewsEmpty = useMemo(() => {
+    if (mTrendChartsUnavailable || !monthly) return false;
+    return parentDashboardViewsAllZero(monthRows);
+  }, [mTrendChartsUnavailable, monthly, monthRows]);
 
   const schoolSubjectRows = useMemo(() => {
     const arr = schoolDetails?.subject_monthly_correct_pct;
@@ -396,12 +429,15 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
         <h2 className="text-lg font-bold text-gray-800">月結及趨勢（截至昨日）</h2>
         {mErr && <p className="text-sm text-red-500">{mErr}</p>}
 
-        {monthly && !mErr && (
+        {(monthly || mTrendChartsUnavailable) && (
           <>
-            <p className="text-xs text-gray-500">
-              數據截至（香港）{String(monthly.through_hkt)} ；本月 MTD 指當曆年月至該截止日止。
-            </p>
+            {monthly && (
+              <p className="text-xs text-gray-500">
+                數據截至（香港）{String(monthly.through_hkt)} ；本月 MTD 指當曆年月至該截止日止。
+              </p>
+            )}
 
+            {monthly && (
             <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
               <table className="w-full min-w-[480px] text-sm text-left border-collapse">
                 <thead>
@@ -464,144 +500,17 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
                 </tbody>
               </table>
             </div>
+            )}
 
-            <h3 className="text-sm font-bold text-gray-800">付費 / 免費用戶新增趨勢 — 最近 12 個曆月</h3>
-            <div className="h-64 w-full" style={{ minWidth: 280 }}>
-              {monthRows.length > 0 && (
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart
-                    data={monthRows}
-                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 10 }}
-                      interval="preserveStartEnd"
-                    />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip
-                      labelFormatter={(_, p) => {
-                        const p0 = p?.[0] as { payload?: { label?: string } } | undefined;
-                        return p0?.payload?.label ?? "";
-                      }}
-                    />
-                    <Legend />
-                    <Line
-                      type="monotone"
-                      dataKey="free_tier_new_users"
-                      name="免費用戶新增"
-                      stroke="#14b8a6"
-                      dot={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="paid_tier_new_users"
-                      name="月費用戶新增"
-                      stroke="#8b5cf6"
-                      dot={false}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              )}
-            </div>
+            <BusinessKpiTrendCharts
+              rows={monthRows}
+              chartsUnavailable={mTrendChartsUnavailable}
+              parentViewsEmpty={parentViewsEmpty}
+              onRetryMonthly={() => void loadMonthly()}
+              monthlyRetrying={mLoading}
+            />
 
-            <h3 className="text-sm font-bold text-gray-800">曾完成練習學生（人）— 最近 12 個曆月</h3>
-            <div className="h-64 w-full" style={{ minWidth: 280 }}>
-              {monthRows.length > 0 && (
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart
-                    data={monthRows}
-                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 10 }}
-                      interval="preserveStartEnd"
-                    />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip
-                      labelFormatter={(_, p) => {
-                        const p0 = p?.[0] as { payload?: { label?: string } } | undefined;
-                        return p0?.payload?.label ?? "";
-                      }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="practice_students"
-                      name="人數"
-                      stroke="#059669"
-                      dot={false}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-
-            <h3 className="text-sm font-bold text-gray-800">家長儀表板瀏覽（次）— 最近 12 個曆月</h3>
-            <div className="h-64 w-full" style={{ minWidth: 280 }}>
-              {monthRows.length > 0 && (
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart
-                    data={monthRows}
-                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 10 }}
-                      interval="preserveStartEnd"
-                    />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip
-                      labelFormatter={(_, p) => {
-                        const p0 = p?.[0] as { payload?: { label?: string } } | undefined;
-                        return p0?.payload?.label ?? "";
-                      }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="parent_views"
-                      name="次數"
-                      stroke="#d97706"
-                      dot={false}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-
-            <h3 className="text-sm font-bold text-gray-800">學生註冊（依性別 • 曆月）</h3>
-            <div className="h-72 w-full" style={{ minWidth: 280 }}>
-              {monthRows.length > 0 && (
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart
-                    data={monthRows}
-                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 10 }}
-                      interval="preserveStartEnd"
-                    />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip
-                      labelFormatter={(_, p) => {
-                        const p0 = p?.[0] as { payload?: { label?: string } } | undefined;
-                        return p0?.payload?.label ?? "";
-                      }}
-                    />
-                    <Legend />
-                    <Bar dataKey="male" name="男" stackId="a" fill="#3b82f6" />
-                    <Bar dataKey="female" name="女" stackId="a" fill="#ec4899" />
-                    <Bar dataKey="undisclosed" name="未填" stackId="a" fill="#94a3b8" />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-
+            {monthly && (
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 space-y-3">
               <p className="text-sm font-semibold text-indigo-900">
                 學校明細（按地區／學校查詢）
@@ -658,7 +567,10 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
               </div>
               {sErr && <p className="text-sm text-red-600">{sErr}</p>}
             </div>
+            )}
 
+            {monthly && (
+            <>
             <h3 className="text-sm font-bold text-gray-800">學校明細圖表（按地區／學校）</h3>
             <p className="text-xs text-gray-500">
               以下 4 個圖表會按你已選擇的地區／學校條件即時更新；如未查詢則不顯示數據。
@@ -775,10 +687,14 @@ export function BusinessKpiSection({ sessionToken }: { sessionToken: string }) {
                 </div>
               </div>
             </div>
+            </>
+            )}
           </>
         )}
 
-        {!monthly && mLoading && <p className="text-sm text-gray-500">載入中…</p>}
+        {!monthly && !mTrendChartsUnavailable && mLoading && (
+          <p className="text-sm text-gray-500">載入中…</p>
+        )}
       </section>
     </div>
   );

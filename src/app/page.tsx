@@ -4,6 +4,7 @@ import { useState, useCallback, useRef, useEffect, useMemo, type ReactNode } fro
 import Script from "next/script";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { supabase } from "@/lib/supabase";
+import { logParentDashboardView } from "@/lib/log-parent-dashboard-view";
 import {
   OverallChart,
   TypeCharts,
@@ -859,6 +860,7 @@ export default function QuizApp() {
     setSharedTutorCode(readTutorCodeFromSearch(window.location.search));
   }, []);
   const [mobileNumber, setMobileNumber] = useState("");
+  const [loggedInParentId, setLoggedInParentId] = useState<string | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [pinInput, setPinInput] = useState("");
@@ -1156,6 +1158,7 @@ export default function QuizApp() {
       });
       const result = (await res.json()) as {
         parent_found?: boolean;
+        parent_id?: string | null;
         students?: Student[];
         tier?: ParentTier;
         is_paid?: boolean;
@@ -1172,6 +1175,11 @@ export default function QuizApp() {
         throw new Error("密碼不正確，請重試。");
 
       setStudents(result.students);
+      setLoggedInParentId(
+        result.parent_id ??
+          result.students[0]?.parent_id ??
+          null
+      );
       setParentTierStatus({
         tier: result.tier === "paid" ? "paid" : "free",
         is_paid: Boolean(result.is_paid),
@@ -1234,6 +1242,7 @@ export default function QuizApp() {
 
         setSelectedStudent(payload.student);
         setStudents([payload.student]);
+        setLoggedInParentId(payload.student.parent_id ?? null);
         await refreshParentTierStatus();
         pushGtmEventOncePerSession("register_success", {
           screen_name: "register",
@@ -1333,12 +1342,10 @@ export default function QuizApp() {
       }
       setScreen("parent_dashboard");
       const stu = students.find((x) => x.id === studentId);
-      if (stu?.parent_id) {
-        void supabase.rpc("log_parent_dashboard_view", {
-          p_parent_id: stu.parent_id,
-          p_student_id: studentId,
-        });
-      }
+      void logParentDashboardView({
+        parentId: stu?.parent_id ?? loggedInParentId,
+        studentId,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "無法載入練習記錄。");
     } finally {
@@ -2166,6 +2173,7 @@ export default function QuizApp() {
     resetPendingQuizSubmitQueue();
     setScreen("login_mobile");
     setMobileNumber("");
+    setLoggedInParentId(null);
     setStudents([]);
     setSelectedStudent(null);
     setPinInput("");
@@ -2223,12 +2231,6 @@ export default function QuizApp() {
         onStudent={() => setScreen("login_student")}
         onParent={() => {
           const firstStudent = students[0];
-          if (firstStudent?.parent_id && firstStudent?.id) {
-            void supabase.rpc("log_parent_dashboard_view", {
-              p_parent_id: firstStudent.parent_id,
-              p_student_id: firstStudent.id,
-            });
-          }
           setParentStudentSelectPurpose("dashboard");
           if (students.length > 1) {
             setScreen("parent_student_select");
@@ -2369,12 +2371,6 @@ export default function QuizApp() {
         students={students}
         onSelect={(student) => {
           setSelectedStudent(student);
-          if (student.parent_id && student.id) {
-            void supabase.rpc("log_parent_dashboard_view", {
-              p_parent_id: student.parent_id,
-              p_student_id: student.id,
-            });
-          }
           if (purpose === "check_ranking") {
             setParentStudentSelectPurpose(null);
             setScreen("check_ranking");
