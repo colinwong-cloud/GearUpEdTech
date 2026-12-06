@@ -976,8 +976,7 @@
       "priority": "high",
       "title": "Soft #264 practice stamp off-period visibility and enrol rules",
       "evidence_commits": [
-        "8d3e1f4",
-        "ddbe68e"
+        "55ae2b3"
       ],
       "checks": [
         {
@@ -2025,6 +2024,54 @@
         {
           "type": "file_exists",
           "path": "src/app/api/admin/business-school-details/route.ts"
+        }
+      ]
+    },
+    {
+      "id": "admin-kpi-twelve-month-charts-265",
+      "month": "2026-12",
+      "category": "admin",
+      "priority": "critical",
+      "title": "Admin business KPI 12-month charts timeout + Recharts + parent view log",
+      "evidence_commits": [
+        "a7eecc0"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "src/app/admin/business-kpi-charts.tsx"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/admin-business-monthly.ts"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/log-parent-dashboard-view.ts"
+        },
+        {
+          "type": "file_exists",
+          "path": "supabase_log_parent_dashboard_view_boolean_return.sql"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/admin-business-monthly.ts",
+          "snippet": "圖表載入逾時，請重試"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/api/admin/business-monthly/route.ts",
+          "snippet": "ADMIN_BUSINESS_MONTHLY_CHART_TIMEOUT_MESSAGE"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/admin-business-monthly.ts",
+          "snippet": "暫無家長儀表板瀏覽記錄"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/page.tsx",
+          "snippet": "logParentDashboardView"
         }
       ]
     },
@@ -4739,82 +4786,22 @@
       ]
     }
   ],
-  "generated_at": "2026-11-22T16:34:41.275Z",
+  "generated_at": "2026-12-06T06:55:23.248Z",
   "commit_inventory": [
     {
-      "sha": "af5756257154e63e146c6b88197be0ad725a883a",
-      "date": "2026-11-22",
-      "summary": "ci: retrigger smoke after webServer turbopack font timeout (e441ae8)"
+      "sha": "83ca155abc63f8c0ea257a7fdaa8b151aa3db659",
+      "date": "2026-12-06",
+      "summary": "chore: evidence commit for admin-kpi-twelve-month-charts-265 feature row"
     },
     {
-      "sha": "e441ae879c19e490218d4e21d7e165402d667faa",
-      "date": "2026-11-22",
-      "summary": "chore: refresh feature-contract inventory"
+      "sha": "a7eecc0eb73e315b36b661d0622ebdd83dceb7f8",
+      "date": "2026-12-06",
+      "summary": "fix(admin): Soft #265 KPI 12-month charts timeout, Recharts, view log"
     },
     {
-      "sha": "a6f165a462a1fa41aad098a26840b88ea4e2ea24",
-      "date": "2026-11-22",
-      "summary": "chore(feature-contract): Soft #264 copy evidence commits"
-    },
-    {
-      "sha": "2b98b1fc0d88bd6721d30f4587238c624b7b1120",
-      "date": "2026-11-22",
-      "summary": "test(stamp): assert component wiring for Soft #264 copy"
-    },
-    {
-      "sha": "ddbe68edad235b839255bbfbe3196f5ffe3e9a67",
-      "date": "2026-11-22",
-      "summary": "fix(stamp): Soft #264 locked student copy for off-day start and post-redeem"
-    },
-    {
-      "sha": "078457c2d770f83486385d0ee1088e0fde5dec05",
-      "date": "2026-11-22",
-      "summary": "chore: refresh feature-contract inventory"
-    },
-    {
-      "sha": "3d2a921de0fc973db4633e5f24af9bcd956e4f04",
-      "date": "2026-11-22",
-      "summary": "fix(feature-contract): admin off-note snippet for Soft #264"
-    },
-    {
-      "sha": "e0574109bb34f3d748d441a663c0d23e1e1f231c",
-      "date": "2026-11-22",
-      "summary": "chore: refresh feature-contract inventory"
-    },
-    {
-      "sha": "61ae7dd8a3ec2b124c101389d7684852adf007c7",
-      "date": "2026-11-22",
-      "summary": "fix(feature-contract): Soft #262 evidence on main merge commit"
-    },
-    {
-      "sha": "2723f54ac6f7a884dbf1c333582c66d7c944c682",
-      "date": "2026-11-22",
-      "summary": "chore: refresh feature-contract inventory"
-    },
-    {
-      "sha": "0662a5ed7566a640ff72d6fc0001d2f0fe4ade3f",
-      "date": "2026-11-22",
-      "summary": "fix(feature-contract): Soft #253 evidence points at main merge commit"
-    },
-    {
-      "sha": "7de2aaa4a4044056ed34746dc379b202258b8224",
-      "date": "2026-11-22",
-      "summary": "chore: refresh feature-contract inventory (Soft #264 evidence)"
-    },
-    {
-      "sha": "f3ac6a133f9abf08349feee6dca45549b7b0a08f",
-      "date": "2026-11-22",
-      "summary": "fix(feature-contract): evidence commit for Soft #264 row"
-    },
-    {
-      "sha": "d918d130409ac5b52c31921c0a0ce26d686555f2",
-      "date": "2026-11-22",
-      "summary": "chore: refresh feature-contract inventory (Soft #264)"
-    },
-    {
-      "sha": "8d3e1f4464cf9c3800fbd2e5f1e250c9341e132b",
-      "date": "2026-11-22",
-      "summary": "feat(stamp): Soft #264 off-period visibility, award, and redeem rules"
+      "sha": "55ae2b342696883a270618bc970e513586457f79",
+      "date": "2026-11-23",
+      "summary": "Soft #264 — stamp card off-period rules (visibility, award, redeem) (#263)"
     },
     {
       "sha": "b673138d3d14fb24bd1e8996afde949c18c0185a",
@@ -8023,7 +8010,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 656,
-    "total_feature_rows": 100
+    "total_commits_since_start": 644,
+    "total_feature_rows": 101
   }
 }
