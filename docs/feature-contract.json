@@ -4786,8 +4786,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-06T06:55:23.248Z",
+  "generated_at": "2026-12-06T06:59:05.449Z",
   "commit_inventory": [
+    {
+      "sha": "dd01885b916b5eb093cd1a2263ae53fa4533af78",
+      "date": "2026-12-06",
+      "summary": "chore: refresh feature-contract.json for admin KPI charts Soft #265"
+    },
+    {
+      "sha": "6fac78da0c8adfff3976333a3e78de6e2404d36e",
+      "date": "2026-12-06",
+      "summary": "chore: fix feature-contract evidence refs for green gate"
+    },
     {
       "sha": "83ca155abc63f8c0ea257a7fdaa8b151aa3db659",
       "date": "2026-12-06",
@@ -8010,7 +8020,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 644,
+    "total_commits_since_start": 646,
     "total_feature_rows": 101
   }
 }
