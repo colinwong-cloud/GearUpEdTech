@@ -4792,7 +4792,7 @@
       "priority": "medium",
       "title": "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
       "evidence_commits": [
-        "f2aa9de"
+        "bdf7d26"
       ],
       "checks": [
         {
@@ -4875,8 +4875,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T16:00:49.202Z",
+  "generated_at": "2026-12-07T16:01:03.607Z",
   "commit_inventory": [
+    {
+      "sha": "daf90a8f86c0af5783a2677422908ccd4f03bf8e",
+      "date": "2026-12-07",
+      "summary": "chore(contract): point ARKANOID #266 evidence at live squash on main"
+    },
+    {
+      "sha": "89d2ccb528cefa1ca1db0c1ac97a73fd4975d785",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature contract JSON"
+    },
     {
       "sha": "71a1bd4dfd82b6bb061fe119a496cd7cec94a3e4",
       "date": "2026-12-07",
@@ -8114,7 +8124,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 647,
+    "total_commits_since_start": 649,
     "total_feature_rows": 103
   }
 }
