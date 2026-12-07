@@ -2905,6 +2905,36 @@ export const FEATURE_CONTRACT_BASE = {
         },
       ],
     },
+    {
+      id: "arkanoid-tricks-density-ball-visual",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
+      evidence_commits: [],
+      checks: [
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-trick-placement.ts",
+          snippet: "ARKANOID_TRICK_DENSITY = 0.2",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "ARKANOID_BALL_COLLISION_R",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-visual.ts",
+          snippet: "computeBallVisualRadius",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.test.ts",
+          snippet: "~20% trick bricks",
+        },
+      ],
+    },
   ],
 };
 

@@ -1,3 +1,4 @@
+import { computeBallVisualRadius } from "@/lib/arkanoid/ball-visual";
 import type { ArkanoidBrick, ArkanoidClassicState, ArkanoidPowerKind } from "@/lib/arkanoid/classic-draft-engine";
 import { ARKANOID_CANVAS_H, ARKANOID_CANVAS_W } from "@/lib/arkanoid/classic-draft-engine";
 
@@ -175,7 +176,8 @@ export function drawClassicFrame(
   ctx.fill();
 
   for (const b of state.balls) {
-    drawBall(ctx, b.x, b.y, b.r, b.faceIndex, faceImages);
+    const visualR = computeBallVisualRadius(b.y, b.stuck);
+    drawBall(ctx, b.x, b.y, visualR, b.faceIndex, faceImages);
   }
 
   if (state.powerToast) {
