@@ -12,7 +12,8 @@ import {
   type ArkanoidClassicState,
   type ArkanoidOverlay,
 } from "@/lib/arkanoid/classic-draft-engine";
-import { drawClassicFrame } from "@/lib/arkanoid/classic-draft-draw";
+import { ARKANOID_BALL_FACE_PATHS } from "@/lib/arkanoid/ball-faces";
+import { drawClassicFrame, type ArkanoidBallFaceImages } from "@/lib/arkanoid/classic-draft-draw";
 import "./arkanoid-classic-draft.css";
 
 export function ArkanoidClassicDraft() {
@@ -22,6 +23,7 @@ export function ArkanoidClassicDraft() {
   const ovMsgRef = useRef<HTMLParagraphElement>(null);
   const ovBtnRef = useRef<HTMLButtonElement>(null);
   const stateRef = useRef<ArkanoidClassicState>(createClassicState());
+  const faceImagesRef = useRef<ArkanoidBallFaceImages>([]);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(ARKANOID_LIVES_START);
 
@@ -105,6 +107,15 @@ export function ArkanoidClassicDraft() {
   }, [doLaunch]);
 
   useEffect(() => {
+    const images: ArkanoidBallFaceImages = ARKANOID_BALL_FACE_PATHS.map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+    faceImagesRef.current = images;
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -119,7 +130,7 @@ export function ArkanoidClassicDraft() {
       const state = stateRef.current;
       applyOverlayResult(classicStep(state, dt));
       syncHud(state);
-      drawClassicFrame(ctx, state);
+      drawClassicFrame(ctx, state, faceImagesRef.current);
       frameId = requestAnimationFrame(frame);
     };
 
