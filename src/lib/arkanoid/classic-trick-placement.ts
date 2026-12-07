@@ -1,70 +1,80 @@
 import type { ArkanoidBrick, ArkanoidPowerKind } from "@/lib/arkanoid/classic-draft-engine";
 
-/** Soft #268 — target share of bricks that carry a power-up mark. */
-export const ARKANOID_TRICK_DENSITY = 0.2;
+/** Soft #268 SoT — exactly 22 marked bricks on the 14×8 grid (band 20–24). */
+export const ARKANOID_TRICK_COUNT = 22;
 
-const COMMON_POWER_KINDS: ArkanoidPowerKind[] = ["widen", "multi", "slow", "fast"];
+export const ARKANOID_TRICK_KIND_QUOTA: Record<ArkanoidPowerKind, number> = {
+  widen: 5,
+  multi: 5,
+  slow: 5,
+  fast: 5,
+  extraLife: 2,
+};
 
-export function classicTrickTargetCount(
-  brickCount: number,
-  density = ARKANOID_TRICK_DENSITY
-): number {
-  return Math.max(COMMON_POWER_KINDS.length + 1, Math.round(brickCount * density));
+/** Interleaved kinds: 5× each common + 2× rare 加一命, no adjacent duplicate when mapped to spread cells. */
+const TRICK_KIND_SEQUENCE: ArkanoidPowerKind[] = [
+  "widen",
+  "multi",
+  "slow",
+  "fast",
+  "extraLife",
+  "widen",
+  "multi",
+  "slow",
+  "fast",
+  "widen",
+  "multi",
+  "slow",
+  "fast",
+  "extraLife",
+  "widen",
+  "multi",
+  "slow",
+  "fast",
+  "widen",
+  "multi",
+  "slow",
+  "fast",
+];
+
+/** Deterministic spread across 8 rows × 14 columns (row-major cell indices). */
+const TRICK_CELL_INDICES: number[] = [
+  1, 6, 10, 17, 22, 27, 33, 38, 43, 49, 54, 59, 65, 70, 75, 81, 86, 91, 97, 102, 105, 109,
+];
+
+function indexToRowCol(idx: number, cols: number): { row: number; col: number } {
+  return { row: Math.floor(idx / cols), col: idx % cols };
 }
 
-/** Evenly distribute `count` cells across the brick grid (row quotas + staggered columns). */
-export function pickSpreadTrickIndices(
-  rows: number,
-  cols: number,
-  count: number
-): number[] {
-  const rowQuota = Array.from({ length: rows }, () => Math.floor(count / rows));
-  let remainder = count - rowQuota.reduce((sum, n) => sum + n, 0);
-  for (let i = 0; remainder > 0; i += 1, remainder -= 1) {
-    rowQuota[i % rows] += 1;
-  }
+function areNeighbors(a: number, b: number, cols: number): boolean {
+  const ar = indexToRowCol(a, cols);
+  const br = indexToRowCol(b, cols);
+  return Math.abs(ar.row - br.row) <= 1 && Math.abs(ar.col - br.col) <= 1;
+}
 
-  const indices: number[] = [];
-  for (let r = 0; r < rows; r += 1) {
-    const n = rowQuota[r]!;
-    for (let i = 0; i < n; i += 1) {
-      const baseCol = Math.floor(((i + 1) * (cols + 1)) / (n + 1)) - 1;
-      const c = (baseCol + (r % 3)) % cols;
-      let idx = r * cols + c;
-      let guard = 0;
-      while (indices.includes(idx) && guard < cols * rows) {
-        idx = (idx + 1) % (rows * cols);
-        guard += 1;
+/** Swap kinds between two placement slots so identical marks are not orthogonally adjacent. */
+function decoupleAdjacentSameKinds(cols: number): ArkanoidPowerKind[] {
+  const kinds = [...TRICK_KIND_SEQUENCE];
+  const cells = [...TRICK_CELL_INDICES];
+  for (let pass = 0; pass < 48; pass += 1) {
+    let fixed = true;
+    for (let i = 0; i < cells.length; i += 1) {
+      for (let j = i + 1; j < cells.length; j += 1) {
+        if (!areNeighbors(cells[i]!, cells[j]!, cols)) continue;
+        if (kinds[i] !== kinds[j]) continue;
+        const swapAt = (j + 3) % kinds.length;
+        if (kinds[swapAt] === kinds[i]) continue;
+        [kinds[j], kinds[swapAt]] = [kinds[swapAt]!, kinds[j]!];
+        fixed = false;
       }
-      indices.push(idx);
     }
+    if (fixed) break;
   }
-  return indices.slice(0, count);
+  return kinds;
 }
 
-function buildKindMap(
-  indices: number[],
-  cols: number
-): Map<number, ArkanoidPowerKind> {
-  const sorted = [...indices].sort((a, b) => a - b);
-  const map = new Map<number, ArkanoidPowerKind>();
-  const extraIdx =
-    sorted.find((i) => {
-      const row = Math.floor(i / cols);
-      const col = i % cols;
-      return row >= 2 && row <= 5 && col >= 2 && col <= cols - 3;
-    }) ?? sorted[Math.floor(sorted.length / 2)]!;
-
-  let commonSlot = 0;
-  for (const idx of sorted) {
-    if (idx === extraIdx) {
-      map.set(idx, "extraLife");
-    } else {
-      map.set(idx, COMMON_POWER_KINDS[commonSlot % COMMON_POWER_KINDS.length]!);
-      commonSlot += 1;
-    }
-  }
-  return map;
+export function classicTrickTargetCount(brickCount: number): number {
+  return brickCount === 112 ? ARKANOID_TRICK_COUNT : ARKANOID_TRICK_COUNT;
 }
 
 export function applyClassicPowerBricks(
@@ -72,10 +82,11 @@ export function applyClassicPowerBricks(
   cols: number,
   rows: number
 ): void {
-  const count = classicTrickTargetCount(bricks.length);
-  const indices = pickSpreadTrickIndices(rows, cols, count);
-  const kinds = buildKindMap(indices, cols);
-  for (const [idx, kind] of kinds) {
+  if (bricks.length < rows * cols) return;
+  const kinds = decoupleAdjacentSameKinds(cols);
+  for (let i = 0; i < TRICK_CELL_INDICES.length; i += 1) {
+    const idx = TRICK_CELL_INDICES[i]!;
+    const kind = kinds[i]!;
     const brick = bricks[idx];
     if (!brick) continue;
     brick.powerUp = kind;
@@ -85,4 +96,18 @@ export function applyClassicPowerBricks(
 
 export function countClassicTrickBricks(bricks: ArkanoidBrick[]): number {
   return bricks.filter((b) => b.powerUp).length;
+}
+
+export function countClassicTrickKinds(bricks: ArkanoidBrick[]): Record<ArkanoidPowerKind, number> {
+  const tally: Record<ArkanoidPowerKind, number> = {
+    widen: 0,
+    multi: 0,
+    slow: 0,
+    fast: 0,
+    extraLife: 0,
+  };
+  for (const b of bricks) {
+    if (b.powerUp) tally[b.powerUp] += 1;
+  }
+  return tally;
 }

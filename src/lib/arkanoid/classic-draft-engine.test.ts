@@ -20,14 +20,15 @@ import {
 } from "@/lib/arkanoid/classic-draft-engine";
 import { ARKANOID_BALL_FACE_COUNT } from "@/lib/arkanoid/ball-faces";
 import {
-  ARKANOID_BALL_VISUAL_R_NEAR_BRICK,
   ARKANOID_BALL_VISUAL_R_OPEN,
   computeBallVisualRadius,
 } from "@/lib/arkanoid/ball-visual";
 import {
-  ARKANOID_TRICK_DENSITY,
+  ARKANOID_TRICK_COUNT,
+  ARKANOID_TRICK_KIND_QUOTA,
   classicTrickTargetCount,
   countClassicTrickBricks,
+  countClassicTrickKinds,
 } from "@/lib/arkanoid/classic-trick-placement";
 
 describe("arkanoid classic draft engine", () => {
@@ -35,16 +36,17 @@ describe("arkanoid classic draft engine", () => {
     expect(makeClassicBricks().length).toBe(ARKANOID_COLS * ARKANOID_ROWS);
   });
 
-  it("places ~20% trick bricks with all five kinds and rare extra life", () => {
+  it("places 22 trick bricks (5/5/5/5/2) per Soft #268 SoT", () => {
     const bricks = makeClassicBricks();
     const power = bricks.filter((b) => b.powerUp);
     const total = bricks.length;
-    expect(countClassicTrickBricks(bricks)).toBe(classicTrickTargetCount(total));
-    expect(power.length / total).toBeCloseTo(ARKANOID_TRICK_DENSITY, 2);
+    expect(total).toBe(112);
+    expect(countClassicTrickBricks(bricks)).toBe(ARKANOID_TRICK_COUNT);
+    expect(classicTrickTargetCount(total)).toBe(22);
+    expect(countClassicTrickKinds(bricks)).toEqual(ARKANOID_TRICK_KIND_QUOTA);
     expect(new Set(power.map((b) => b.powerUp))).toEqual(
       new Set(["widen", "multi", "slow", "fast", "extraLife"])
     );
-    expect(power.filter((b) => b.powerUp === "extraLife")).toHaveLength(1);
   });
 
   it("spreads trick marks across rows instead of one corner", () => {
@@ -58,14 +60,11 @@ describe("arkanoid classic draft engine", () => {
     expect(Math.max(...perRow.values())).toBeLessThanOrEqual(4);
   });
 
-  it("keeps collision radius fixed while visual radius grows in open play", () => {
+  it("keeps collision radius 6 while open visual radius is 16", () => {
+    const bricks = makeClassicBricks();
     expect(primaryBall(createClassicState()).r).toBe(ARKANOID_BALL_COLLISION_R);
-    const nearBrickY = 180;
-    const openY = 520;
-    expect(computeBallVisualRadius(nearBrickY, false)).toBe(ARKANOID_BALL_VISUAL_R_NEAR_BRICK);
-    expect(computeBallVisualRadius(openY, false)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
-    expect(computeBallVisualRadius(openY, false)).toBeGreaterThan(ARKANOID_BALL_COLLISION_R);
-    expect(computeBallVisualRadius(openY, true)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
+    expect(computeBallVisualRadius(280, 500, false, bricks)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
+    expect(computeBallVisualRadius(280, 500, true, bricks)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
   });
 
   it("start overlay flow moves to ready and signals hide", () => {

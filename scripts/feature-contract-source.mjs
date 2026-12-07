@@ -2916,7 +2916,7 @@ export const FEATURE_CONTRACT_BASE = {
         {
           type: "file_contains",
           path: "src/lib/arkanoid/classic-trick-placement.ts",
-          snippet: "ARKANOID_TRICK_DENSITY = 0.2",
+          snippet: "ARKANOID_TRICK_COUNT = 22",
         },
         {
           type: "file_contains",
@@ -2931,7 +2931,7 @@ export const FEATURE_CONTRACT_BASE = {
         {
           type: "file_contains",
           path: "src/lib/arkanoid/classic-draft-engine.test.ts",
-          snippet: "~20% trick bricks",
+          snippet: "22 trick bricks (5/5/5/5/2)",
         },
       ],
     },
