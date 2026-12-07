@@ -4907,8 +4907,13 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T17:27:33.868Z",
+  "generated_at": "2026-12-07T17:27:39.457Z",
   "commit_inventory": [
+    {
+      "sha": "011cb1cdc0774f1b7785f465117e14d6c619d94b",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract.json after evidence pin"
+    },
     {
       "sha": "3c5180e1dc5306563a2dc59a57ec0ed66a404e30",
       "date": "2026-12-07",
@@ -8151,7 +8156,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 648,
+    "total_commits_since_start": 649,
     "total_feature_rows": 104
   }
 }
