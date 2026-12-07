@@ -2826,6 +2826,43 @@ export const FEATURE_CONTRACT_BASE = {
         },
       ],
     },
+    {
+      id: "arkanoid-draft-page",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
+      evidence_commits: ["c7a0417"],
+      checks: [
+        { type: "file_exists", path: "src/app/ARKANOID/page.tsx" },
+        { type: "file_exists", path: "src/lib/arkanoid/classic-draft-engine.ts" },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/meta.ts",
+          snippet: 'ARKANOID_PATH = "/ARKANOID"',
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "空白鍵或點擊發射",
+        },
+        {
+          type: "file_contains",
+          path: "src/components/arkanoid/ArkanoidClassicDraft.tsx",
+          snippet: "增分寶 GearUp Quiz",
+        },
+        {
+          type: "file_contains",
+          path: "src/middleware.ts",
+          snippet: 'url.pathname = "/ARKANOID"',
+        },
+        {
+          type: "file_contains",
+          path: "vercel.json",
+          snippet: '"destination": "/ARKANOID"',
+        },
+      ],
+    },
   ],
 };
 

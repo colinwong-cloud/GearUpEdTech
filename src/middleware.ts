@@ -9,9 +9,14 @@ export function middleware(request: NextRequest) {
     url.pathname = "/guides/IA";
     return NextResponse.redirect(url, 301);
   }
+  if (pathname === "/arkanoid" || pathname === "/arkanoid/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ARKANOID";
+    return NextResponse.redirect(url, 301);
+  }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/guides/ia", "/guides/ia/"],
+  matcher: ["/guides/ia", "/guides/ia/", "/arkanoid", "/arkanoid/"],
 };
