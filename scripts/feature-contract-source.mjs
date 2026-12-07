@@ -2897,11 +2897,11 @@ export const FEATURE_CONTRACT_BASE = {
         },
         {
           type: "file_exists",
-          path: "public/arkanoid/ball-faces/face-01.svg",
+          path: "public/arkanoid/ball-faces/face-01.png",
         },
         {
           type: "file_exists",
-          path: "public/arkanoid/ball-faces/face-08.svg",
+          path: "public/arkanoid/ball-faces/face-08.png",
         },
       ],
     },
