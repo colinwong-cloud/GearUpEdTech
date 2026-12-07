@@ -1404,7 +1404,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "admin",
       priority: "critical",
       title: "Admin business KPI 12-month charts timeout + Recharts + parent view log",
-      evidence_commits: ["a7eecc0"],
+      evidence_commits: ["eefbae2"],
       checks: [
         { type: "file_exists", path: "src/app/admin/business-kpi-charts.tsx" },
         { type: "file_exists", path: "src/lib/admin-business-monthly.ts" },
@@ -2823,6 +2823,43 @@ export const FEATURE_CONTRACT_BASE = {
           type: "file_contains",
           path: "src/lib/pending-questions.ts",
           snippet: "coercePendingPaperRank",
+        },
+      ],
+    },
+    {
+      id: "arkanoid-draft-page",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
+      evidence_commits: ["f2aa9de"],
+      checks: [
+        { type: "file_exists", path: "src/app/ARKANOID/page.tsx" },
+        { type: "file_exists", path: "src/lib/arkanoid/classic-draft-engine.ts" },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/meta.ts",
+          snippet: 'ARKANOID_PATH = "/ARKANOID"',
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "空白鍵或點擊發射",
+        },
+        {
+          type: "file_contains",
+          path: "src/components/arkanoid/ArkanoidClassicDraft.tsx",
+          snippet: "增分寶 GearUp Quiz",
+        },
+        {
+          type: "file_contains",
+          path: "src/middleware.ts",
+          snippet: 'url.pathname = "/ARKANOID"',
+        },
+        {
+          type: "file_contains",
+          path: "vercel.json",
+          snippet: '"destination": "/ARKANOID"',
         },
       ],
     },

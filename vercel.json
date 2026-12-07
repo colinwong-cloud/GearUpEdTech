@@ -31,6 +31,16 @@
       "source": "/guides/ia/",
       "destination": "/guides/IA",
       "statusCode": 301
+    },
+    {
+      "source": "/arkanoid",
+      "destination": "/ARKANOID",
+      "statusCode": 301
+    },
+    {
+      "source": "/arkanoid/",
+      "destination": "/ARKANOID",
+      "statusCode": 301
     }
   ],
   "crons": [

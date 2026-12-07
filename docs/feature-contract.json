@@ -2034,7 +2034,7 @@
       "priority": "critical",
       "title": "Admin business KPI 12-month charts timeout + Recharts + parent view log",
       "evidence_commits": [
-        "a7eecc0"
+        "eefbae2"
       ],
       "checks": [
         {
@@ -4784,29 +4784,89 @@
           "snippet": "coercePendingPaperRank"
         }
       ]
+    },
+    {
+      "id": "arkanoid-draft-page",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
+      "evidence_commits": [
+        "f2aa9de"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "src/app/ARKANOID/page.tsx"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/meta.ts",
+          "snippet": "ARKANOID_PATH = \"/ARKANOID\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "空白鍵或點擊發射"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/components/arkanoid/ArkanoidClassicDraft.tsx",
+          "snippet": "增分寶 GearUp Quiz"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/middleware.ts",
+          "snippet": "url.pathname = \"/ARKANOID\""
+        },
+        {
+          "type": "file_contains",
+          "path": "vercel.json",
+          "snippet": "\"destination\": \"/ARKANOID\""
+        }
+      ]
     }
   ],
-  "generated_at": "2026-12-06T06:59:05.449Z",
+  "generated_at": "2026-12-07T14:32:28.068Z",
   "commit_inventory": [
     {
-      "sha": "dd01885b916b5eb093cd1a2263ae53fa4533af78",
-      "date": "2026-12-06",
-      "summary": "chore: refresh feature-contract.json for admin KPI charts Soft #265"
+      "sha": "ae49450406141dd10faee22ad5a09eb9eb949b72",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract.json inventory (Soft #266 gate)"
     },
     {
-      "sha": "6fac78da0c8adfff3976333a3e78de6e2404d36e",
-      "date": "2026-12-06",
-      "summary": "chore: fix feature-contract evidence refs for green gate"
+      "sha": "30a7a7592bc3c7ff6e73a8e01a44d41271c8a449",
+      "date": "2026-12-07",
+      "summary": "Soft #266 — align overlay DOM with UI draft; add smoke route test"
     },
     {
-      "sha": "83ca155abc63f8c0ea257a7fdaa8b151aa3db659",
-      "date": "2026-12-06",
-      "summary": "chore: evidence commit for admin-kpi-twelve-month-charts-265 feature row"
+      "sha": "a5efdc2c67a9428697f0fa77d047203e9868d4f6",
+      "date": "2026-12-07",
+      "summary": "chore: align Soft #265 feature-contract evidence to reachable sha"
     },
     {
-      "sha": "a7eecc0eb73e315b36b661d0622ebdd83dceb7f8",
+      "sha": "55ae6f061f83d7a1fbc465581baf985cc31ef9e1",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract.json for Soft #266"
+    },
+    {
+      "sha": "44aac4318445cb3ba45f0c210494c059ea59fa72",
+      "date": "2026-12-07",
+      "summary": "chore: Soft #266 — feature contract evidence sha"
+    },
+    {
+      "sha": "f2aa9de1c6103fe3bd87d645c8e646d9d2c773fe",
+      "date": "2026-12-07",
+      "summary": "Soft #266 — port ARKANOID classic draft to /ARKANOID (Preview)"
+    },
+    {
+      "sha": "eefbae2beda4d41e4e0e72a83e0e5d1a62f04a0a",
       "date": "2026-12-06",
-      "summary": "fix(admin): Soft #265 KPI 12-month charts timeout, Recharts, view log"
+      "summary": "fix(admin): Soft #265 — KPI 12-month charts timeout, Recharts, parent view log"
     },
     {
       "sha": "55ae2b342696883a270618bc970e513586457f79",
@@ -8020,7 +8080,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 646,
-    "total_feature_rows": 101
+    "total_commits_since_start": 649,
+    "total_feature_rows": 102
   }
 }
