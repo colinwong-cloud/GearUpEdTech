@@ -2911,7 +2911,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
-      evidence_commits: ["7fe57cd"],
+      evidence_commits: ["bcabb4c"],
       checks: [
         {
           type: "file_contains",
