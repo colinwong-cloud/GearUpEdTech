@@ -4792,7 +4792,7 @@
       "priority": "medium",
       "title": "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
       "evidence_commits": [
-        "f2aa9de"
+        "bdf7d26"
       ],
       "checks": [
         {
@@ -4829,39 +4829,93 @@
           "snippet": "\"destination\": \"/ARKANOID\""
         }
       ]
+    },
+    {
+      "id": "arkanoid-powerups-ball-faces",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
+      "evidence_commits": [
+        "55dafe3"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "multi: \"兩個球\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "extraLife: \"加一命\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "applyPowerUp"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/arkanoid/ball-faces.ts"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/ball-faces.ts",
+          "snippet": "ARKANOID_BALL_FACE_COUNT = 8"
+        },
+        {
+          "type": "file_exists",
+          "path": "public/arkanoid/ball-faces/face-01.png"
+        },
+        {
+          "type": "file_exists",
+          "path": "public/arkanoid/ball-faces/face-08.png"
+        }
+      ]
     }
   ],
-  "generated_at": "2026-12-07T14:32:28.068Z",
+  "generated_at": "2026-12-07T16:13:13.036Z",
   "commit_inventory": [
     {
-      "sha": "ae49450406141dd10faee22ad5a09eb9eb949b72",
+      "sha": "ef51b74e3bf540ed05d9745fbd8234056d8f973e",
       "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract.json inventory (Soft #266 gate)"
+      "summary": "feat(arkanoid): ship owner cartoon ball-face PNGs (Soft #267)"
     },
     {
-      "sha": "30a7a7592bc3c7ff6e73a8e01a44d41271c8a449",
+      "sha": "07345513794225a74afdd96952a37f9b1cc43146",
       "date": "2026-12-07",
-      "summary": "Soft #266 — align overlay DOM with UI draft; add smoke route test"
+      "summary": "chore: refresh feature contract JSON"
     },
     {
-      "sha": "a5efdc2c67a9428697f0fa77d047203e9868d4f6",
+      "sha": "daf90a8f86c0af5783a2677422908ccd4f03bf8e",
       "date": "2026-12-07",
-      "summary": "chore: align Soft #265 feature-contract evidence to reachable sha"
+      "summary": "chore(contract): point ARKANOID #266 evidence at live squash on main"
     },
     {
-      "sha": "55ae6f061f83d7a1fbc465581baf985cc31ef9e1",
+      "sha": "89d2ccb528cefa1ca1db0c1ac97a73fd4975d785",
       "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract.json for Soft #266"
+      "summary": "chore: refresh feature contract JSON"
     },
     {
-      "sha": "44aac4318445cb3ba45f0c210494c059ea59fa72",
+      "sha": "71a1bd4dfd82b6bb061fe119a496cd7cec94a3e4",
       "date": "2026-12-07",
-      "summary": "chore: Soft #266 — feature contract evidence sha"
+      "summary": "chore(contract): add Soft #267 evidence commit to feature source"
     },
     {
-      "sha": "f2aa9de1c6103fe3bd87d645c8e646d9d2c773fe",
+      "sha": "7ee56492878512059b6404c1ddf3b72c2dd92582",
       "date": "2026-12-07",
-      "summary": "Soft #266 — port ARKANOID classic draft to /ARKANOID (Preview)"
+      "summary": "chore: refresh feature contract for Soft #267 ARKANOID"
+    },
+    {
+      "sha": "55dafe3c4206b4c4cd310c956559fa98838a1604",
+      "date": "2026-12-07",
+      "summary": "feat(arkanoid): Soft #267 five locked power-ups and ball face slots"
+    },
+    {
+      "sha": "bdf7d260bb49d7f78d42b76d63409db70b63acae",
+      "date": "2026-12-07",
+      "summary": "Soft #266 — ARKANOID classic draft at /ARKANOID (#265)"
     },
     {
       "sha": "eefbae2beda4d41e4e0e72a83e0e5d1a62f04a0a",
@@ -8080,7 +8134,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 649,
-    "total_feature_rows": 102
+    "total_commits_since_start": 651,
+    "total_feature_rows": 103
   }
 }

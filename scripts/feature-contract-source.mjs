@@ -2832,7 +2832,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
-      evidence_commits: ["f2aa9de"],
+      evidence_commits: ["bdf7d26"],
       checks: [
         { type: "file_exists", path: "src/app/ARKANOID/page.tsx" },
         { type: "file_exists", path: "src/lib/arkanoid/classic-draft-engine.ts" },
@@ -2860,6 +2860,48 @@ export const FEATURE_CONTRACT_BASE = {
           type: "file_contains",
           path: "vercel.json",
           snippet: '"destination": "/ARKANOID"',
+        },
+      ],
+    },
+    {
+      id: "arkanoid-powerups-ball-faces",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
+      evidence_commits: ["55dafe3"],
+      checks: [
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: 'multi: "兩個球"',
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: 'extraLife: "加一命"',
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "applyPowerUp",
+        },
+        {
+          type: "file_exists",
+          path: "src/lib/arkanoid/ball-faces.ts",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-faces.ts",
+          snippet: "ARKANOID_BALL_FACE_COUNT = 8",
+        },
+        {
+          type: "file_exists",
+          path: "public/arkanoid/ball-faces/face-01.png",
+        },
+        {
+          type: "file_exists",
+          path: "public/arkanoid/ball-faces/face-08.png",
         },
       ],
     },
