@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ARKANOID_LIVES_START,
   classicLaunch,
@@ -9,36 +9,44 @@ import {
   classicStep,
   clientXToCanvas,
   createClassicState,
-  initialClassicOverlay,
   type ArkanoidClassicState,
   type ArkanoidOverlay,
 } from "@/lib/arkanoid/classic-draft-engine";
 import { drawClassicFrame } from "@/lib/arkanoid/classic-draft-draw";
 import "./arkanoid-classic-draft.css";
 
-function applyOverlay(
-  overlay: ArkanoidOverlay | null | undefined,
-  setOverlay: Dispatch<SetStateAction<ArkanoidOverlay>>
-) {
-  if (!overlay) return;
-  if (overlay.visible === false) {
-    setOverlay((prev) => ({ ...prev, visible: false }));
-    return;
-  }
-  setOverlay({
-    visible: true,
-    title: overlay.title,
-    message: overlay.message,
-    button: overlay.button,
-  });
-}
-
 export function ArkanoidClassicDraft() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const ovTitleRef = useRef<HTMLHeadingElement>(null);
+  const ovMsgRef = useRef<HTMLParagraphElement>(null);
+  const ovBtnRef = useRef<HTMLButtonElement>(null);
   const stateRef = useRef<ArkanoidClassicState>(createClassicState());
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(ARKANOID_LIVES_START);
-  const [overlay, setOverlay] = useState<ArkanoidOverlay>(initialClassicOverlay);
+
+  const showOverlay = useCallback((title: string, message: string, button: string) => {
+    if (ovTitleRef.current) ovTitleRef.current.textContent = title;
+    if (ovMsgRef.current) ovMsgRef.current.textContent = message;
+    if (ovBtnRef.current) ovBtnRef.current.textContent = button;
+    overlayRef.current?.classList.remove("hidden");
+  }, []);
+
+  const hideOverlay = useCallback(() => {
+    overlayRef.current?.classList.add("hidden");
+  }, []);
+
+  const applyOverlayResult = useCallback(
+    (overlay: ArkanoidOverlay | null | undefined) => {
+      if (!overlay) return;
+      if (overlay.visible) {
+        showOverlay(overlay.title ?? "ARKANOID", overlay.message ?? "", overlay.button ?? "開始");
+      } else {
+        hideOverlay();
+      }
+    },
+    [hideOverlay, showOverlay]
+  );
 
   const syncHud = useCallback((state: ArkanoidClassicState) => {
     setScore((prev) => (prev === state.score ? prev : state.score));
@@ -48,13 +56,9 @@ export function ArkanoidClassicDraft() {
   const doLaunch = useCallback(() => {
     const state = stateRef.current;
     const result = classicLaunch(state);
-    if (result && !result.visible) {
-      setOverlay((prev) => ({ ...prev, visible: false }));
-    } else if (result) {
-      setOverlay(result);
-    }
+    applyOverlayResult(result);
     syncHud(state);
-  }, [syncHud]);
+  }, [applyOverlayResult, syncHud]);
 
   const canvasX = useCallback((clientX: number) => {
     const canvas = canvasRef.current;
@@ -74,8 +78,7 @@ export function ArkanoidClassicDraft() {
       }
       if (e.key === "p" || e.key === "P" || e.key === "Escape") {
         if (state.mode === "play") {
-          const ov = classicPause(state);
-          applyOverlay(ov, setOverlay);
+          applyOverlayResult(classicPause(state));
         } else if (state.mode === "paused") {
           doLaunch();
         }
@@ -92,6 +95,13 @@ export function ArkanoidClassicDraft() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
+  }, [applyOverlayResult, doLaunch]);
+
+  useEffect(() => {
+    const btn = ovBtnRef.current;
+    if (!btn) return;
+    btn.addEventListener("click", doLaunch);
+    return () => btn.removeEventListener("click", doLaunch);
   }, [doLaunch]);
 
   useEffect(() => {
@@ -107,10 +117,7 @@ export function ArkanoidClassicDraft() {
       const dt = Math.min(0.032, (t - last) / 1000 || 0.016);
       last = t;
       const state = stateRef.current;
-      const overlayFromStep = classicStep(state, dt);
-      if (overlayFromStep) {
-        applyOverlay(overlayFromStep, setOverlay);
-      }
+      applyOverlayResult(classicStep(state, dt));
       syncHud(state);
       drawClassicFrame(ctx, state);
       frameId = requestAnimationFrame(frame);
@@ -118,7 +125,7 @@ export function ArkanoidClassicDraft() {
 
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [syncHud]);
+  }, [applyOverlayResult, syncHud]);
 
   return (
     <div className="arkanoid-draft-root mx-auto flex w-full max-w-[480px] flex-col">
@@ -171,11 +178,15 @@ export function ArkanoidClassicDraft() {
             stateRef.current.pointerX = null;
           }}
         />
-        <div className={`overlay${overlay.visible ? "" : " hidden"}`} id="overlay">
-          <h2 id="ov-title">{overlay.title ?? "ARKANOID"}</h2>
-          <p id="ov-msg">{overlay.message ?? ""}</p>
-          <button type="button" id="ov-btn" onClick={doLaunch}>
-            {overlay.button ?? "開始"}
+        <div ref={overlayRef} className="overlay" id="overlay">
+          <h2 ref={ovTitleRef} id="ov-title">
+            ARKANOID
+          </h2>
+          <p ref={ovMsgRef} id="ov-msg">
+            空白鍵或點擊發射
+          </p>
+          <button ref={ovBtnRef} type="button" id="ov-btn">
+            開始
           </button>
         </div>
       </div>

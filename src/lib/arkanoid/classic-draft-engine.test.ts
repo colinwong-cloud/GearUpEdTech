@@ -18,6 +18,13 @@ describe("arkanoid classic draft engine", () => {
     expect(makeClassicBricks().length).toBe(ARKANOID_COLS * ARKANOID_ROWS);
   });
 
+  it("start overlay flow moves to ready and signals hide", () => {
+    const state = createClassicState();
+    const overlay = classicLaunch(state);
+    expect(overlay).toEqual({ visible: false });
+    expect(state.mode).toBe("ready");
+  });
+
   it("starts ready with ball stuck on paddle", () => {
     const state = createClassicState();
     startClassicGame(state);
