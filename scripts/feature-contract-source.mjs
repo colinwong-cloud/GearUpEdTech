@@ -2832,7 +2832,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "Soft #266 — ARKANOID classic breakout draft at /ARKANOID (Preview, URL-only)",
-      evidence_commits: ["f2aa9de"],
+      evidence_commits: ["bdf7d26"],
       checks: [
         { type: "file_exists", path: "src/app/ARKANOID/page.tsx" },
         { type: "file_exists", path: "src/lib/arkanoid/classic-draft-engine.ts" },
