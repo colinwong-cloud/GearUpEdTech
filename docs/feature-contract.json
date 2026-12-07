@@ -4836,7 +4836,9 @@
       "category": "student",
       "priority": "medium",
       "title": "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
-      "evidence_commits": [],
+      "evidence_commits": [
+        "55dafe3"
+      ],
       "checks": [
         {
           "type": "file_contains",
@@ -4873,8 +4875,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T16:00:39.184Z",
+  "generated_at": "2026-12-07T16:00:49.202Z",
   "commit_inventory": [
+    {
+      "sha": "71a1bd4dfd82b6bb061fe119a496cd7cec94a3e4",
+      "date": "2026-12-07",
+      "summary": "chore(contract): add Soft #267 evidence commit to feature source"
+    },
+    {
+      "sha": "7ee56492878512059b6404c1ddf3b72c2dd92582",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature contract for Soft #267 ARKANOID"
+    },
     {
       "sha": "55dafe3c4206b4c4cd310c956559fa98838a1604",
       "date": "2026-12-07",
@@ -8102,7 +8114,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 645,
+    "total_commits_since_start": 647,
     "total_feature_rows": 103
   }
 }
