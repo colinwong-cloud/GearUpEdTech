@@ -2869,7 +2869,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
-      evidence_commits: [],
+      evidence_commits: ["55dafe3"],
       checks: [
         {
           type: "file_contains",
