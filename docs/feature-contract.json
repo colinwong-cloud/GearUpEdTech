@@ -2034,7 +2034,7 @@
       "priority": "critical",
       "title": "Admin business KPI 12-month charts timeout + Recharts + parent view log",
       "evidence_commits": [
-        "a7eecc0"
+        "eefbae2"
       ],
       "checks": [
         {
@@ -4831,8 +4831,13 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T14:22:23.868Z",
+  "generated_at": "2026-12-07T14:22:44.726Z",
   "commit_inventory": [
+    {
+      "sha": "55ae6f061f83d7a1fbc465581baf985cc31ef9e1",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract.json for Soft #266"
+    },
     {
       "sha": "44aac4318445cb3ba45f0c210494c059ea59fa72",
       "date": "2026-12-07",
@@ -8060,7 +8065,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 645,
+    "total_commits_since_start": 646,
     "total_feature_rows": 102
   }
 }
