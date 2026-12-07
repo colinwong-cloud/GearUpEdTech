@@ -4880,7 +4880,9 @@
       "category": "student",
       "priority": "medium",
       "title": "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
-      "evidence_commits": [],
+      "evidence_commits": [
+        "7fe57cd"
+      ],
       "checks": [
         {
           "type": "file_contains",
@@ -4905,8 +4907,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T17:27:31.622Z",
+  "generated_at": "2026-12-07T17:27:33.868Z",
   "commit_inventory": [
+    {
+      "sha": "3c5180e1dc5306563a2dc59a57ec0ed66a404e30",
+      "date": "2026-12-07",
+      "summary": "chore: pin Soft #268 feature-contract evidence commit"
+    },
+    {
+      "sha": "57144b8a5cfaec60756919d37989433d61814c3f",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract inventory for Soft #268"
+    },
     {
       "sha": "7fe57cd77014ae1d965df14bd72474afc88014e7",
       "date": "2026-12-07",
@@ -8139,7 +8151,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 646,
+    "total_commits_since_start": 648,
     "total_feature_rows": 104
   }
 }
