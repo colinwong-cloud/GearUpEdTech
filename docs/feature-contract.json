@@ -4881,13 +4881,13 @@
       "priority": "medium",
       "title": "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
       "evidence_commits": [
-        "7fe57cd"
+        "bcabb4c"
       ],
       "checks": [
         {
           "type": "file_contains",
           "path": "src/lib/arkanoid/classic-trick-placement.ts",
-          "snippet": "ARKANOID_TRICK_DENSITY = 0.2"
+          "snippet": "ARKANOID_TRICK_COUNT = 22"
         },
         {
           "type": "file_contains",
@@ -4902,13 +4902,28 @@
         {
           "type": "file_contains",
           "path": "src/lib/arkanoid/classic-draft-engine.test.ts",
-          "snippet": "~20% trick bricks"
+          "snippet": "22 trick bricks (5/5/5/5/2)"
         }
       ]
     }
   ],
-  "generated_at": "2026-12-07T17:27:42.504Z",
+  "generated_at": "2026-12-07T17:28:38.748Z",
   "commit_inventory": [
+    {
+      "sha": "182166b9b099ee8247ee5b862818f23acc9c3e6d",
+      "date": "2026-12-07",
+      "summary": "chore: pin Soft #268 feature-contract evidence to SoT commit"
+    },
+    {
+      "sha": "bcabb4cda53743c4b3c0948d0ec8d0cfa2c5b02c",
+      "date": "2026-12-07",
+      "summary": "Soft #268 SoT: 22 tricks 5/5/5/5/2 and visual radius 16"
+    },
+    {
+      "sha": "2ac8aaed7a09180af1e74b54d23992d6181a975d",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract.json"
+    },
     {
       "sha": "6d867c4d63bcf781483d20f567aabb657aba4962",
       "date": "2026-12-07",
@@ -8166,7 +8181,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 651,
+    "total_commits_since_start": 654,
     "total_feature_rows": 104
   }
 }
