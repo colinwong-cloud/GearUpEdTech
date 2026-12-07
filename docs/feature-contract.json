@@ -4873,44 +4873,49 @@
           "path": "public/arkanoid/ball-faces/face-08.png"
         }
       ]
+    },
+    {
+      "id": "arkanoid-tricks-density-ball-visual",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
+      "evidence_commits": [],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-trick-placement.ts",
+          "snippet": "ARKANOID_TRICK_DENSITY = 0.2"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "ARKANOID_BALL_COLLISION_R"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/ball-visual.ts",
+          "snippet": "computeBallVisualRadius"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.test.ts",
+          "snippet": "~20% trick bricks"
+        }
+      ]
     }
   ],
-  "generated_at": "2026-12-07T16:13:13.036Z",
+  "generated_at": "2026-12-07T17:27:31.622Z",
   "commit_inventory": [
     {
-      "sha": "ef51b74e3bf540ed05d9745fbd8234056d8f973e",
+      "sha": "7fe57cd77014ae1d965df14bd72474afc88014e7",
       "date": "2026-12-07",
-      "summary": "feat(arkanoid): ship owner cartoon ball-face PNGs (Soft #267)"
+      "summary": "Soft #268: ~20% trick bricks and scaled ball visual radius"
     },
     {
-      "sha": "07345513794225a74afdd96952a37f9b1cc43146",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature contract JSON"
-    },
-    {
-      "sha": "daf90a8f86c0af5783a2677422908ccd4f03bf8e",
-      "date": "2026-12-07",
-      "summary": "chore(contract): point ARKANOID #266 evidence at live squash on main"
-    },
-    {
-      "sha": "89d2ccb528cefa1ca1db0c1ac97a73fd4975d785",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature contract JSON"
-    },
-    {
-      "sha": "71a1bd4dfd82b6bb061fe119a496cd7cec94a3e4",
-      "date": "2026-12-07",
-      "summary": "chore(contract): add Soft #267 evidence commit to feature source"
-    },
-    {
-      "sha": "7ee56492878512059b6404c1ddf3b72c2dd92582",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature contract for Soft #267 ARKANOID"
-    },
-    {
-      "sha": "55dafe3c4206b4c4cd310c956559fa98838a1604",
-      "date": "2026-12-07",
-      "summary": "feat(arkanoid): Soft #267 five locked power-ups and ball face slots"
+      "sha": "446e5cb4fc18c6d558fd8f4872cabf316a79c4e3",
+      "date": "2026-12-08",
+      "summary": "Soft #267 — ARKANOID power-ups + cartoon ball faces (#266)"
     },
     {
       "sha": "bdf7d260bb49d7f78d42b76d63409db70b63acae",
@@ -8134,7 +8139,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 651,
-    "total_feature_rows": 103
+    "total_commits_since_start": 646,
+    "total_feature_rows": 104
   }
 }
