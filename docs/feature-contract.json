@@ -4866,17 +4866,27 @@
         },
         {
           "type": "file_exists",
-          "path": "public/arkanoid/ball-faces/face-01.svg"
+          "path": "public/arkanoid/ball-faces/face-01.png"
         },
         {
           "type": "file_exists",
-          "path": "public/arkanoid/ball-faces/face-08.svg"
+          "path": "public/arkanoid/ball-faces/face-08.png"
         }
       ]
     }
   ],
-  "generated_at": "2026-12-07T16:01:03.607Z",
+  "generated_at": "2026-12-07T16:13:13.036Z",
   "commit_inventory": [
+    {
+      "sha": "ef51b74e3bf540ed05d9745fbd8234056d8f973e",
+      "date": "2026-12-07",
+      "summary": "feat(arkanoid): ship owner cartoon ball-face PNGs (Soft #267)"
+    },
+    {
+      "sha": "07345513794225a74afdd96952a37f9b1cc43146",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature contract JSON"
+    },
     {
       "sha": "daf90a8f86c0af5783a2677422908ccd4f03bf8e",
       "date": "2026-12-07",
@@ -8124,7 +8134,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 649,
+    "total_commits_since_start": 651,
     "total_feature_rows": 103
   }
 }
