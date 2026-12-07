@@ -4831,8 +4831,23 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T14:22:44.726Z",
+  "generated_at": "2026-12-07T14:32:28.068Z",
   "commit_inventory": [
+    {
+      "sha": "ae49450406141dd10faee22ad5a09eb9eb949b72",
+      "date": "2026-12-07",
+      "summary": "chore: refresh feature-contract.json inventory (Soft #266 gate)"
+    },
+    {
+      "sha": "30a7a7592bc3c7ff6e73a8e01a44d41271c8a449",
+      "date": "2026-12-07",
+      "summary": "Soft #266 — align overlay DOM with UI draft; add smoke route test"
+    },
+    {
+      "sha": "a5efdc2c67a9428697f0fa77d047203e9868d4f6",
+      "date": "2026-12-07",
+      "summary": "chore: align Soft #265 feature-contract evidence to reachable sha"
+    },
     {
       "sha": "55ae6f061f83d7a1fbc465581baf985cc31ef9e1",
       "date": "2026-12-07",
@@ -8065,7 +8080,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 646,
+    "total_commits_since_start": 649,
     "total_feature_rows": 102
   }
 }
