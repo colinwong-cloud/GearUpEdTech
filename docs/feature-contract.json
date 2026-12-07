@@ -4837,7 +4837,7 @@
       "priority": "medium",
       "title": "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
       "evidence_commits": [
-        "55dafe3"
+        "446e5cb"
       ],
       "checks": [
         {
@@ -4907,8 +4907,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-07T17:27:39.457Z",
+  "generated_at": "2026-12-07T17:27:42.504Z",
   "commit_inventory": [
+    {
+      "sha": "6d867c4d63bcf781483d20f567aabb657aba4962",
+      "date": "2026-12-07",
+      "summary": "chore: point Soft #267 contract evidence at main squash"
+    },
+    {
+      "sha": "4f473945e43d2cebac71d6ee2ccdd1467951a004",
+      "date": "2026-12-07",
+      "summary": "chore: align ARKANOID #267 feature-contract evidence with squash on main"
+    },
     {
       "sha": "011cb1cdc0774f1b7785f465117e14d6c619d94b",
       "date": "2026-12-07",
@@ -8156,7 +8166,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 649,
+    "total_commits_since_start": 651,
     "total_feature_rows": 104
   }
 }
