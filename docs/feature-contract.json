@@ -4829,39 +4829,61 @@
           "snippet": "\"destination\": \"/ARKANOID\""
         }
       ]
+    },
+    {
+      "id": "arkanoid-powerups-ball-faces",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
+      "evidence_commits": [],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "multi: \"兩個球\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "extraLife: \"加一命\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "applyPowerUp"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/arkanoid/ball-faces.ts"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/ball-faces.ts",
+          "snippet": "ARKANOID_BALL_FACE_COUNT = 8"
+        },
+        {
+          "type": "file_exists",
+          "path": "public/arkanoid/ball-faces/face-01.svg"
+        },
+        {
+          "type": "file_exists",
+          "path": "public/arkanoid/ball-faces/face-08.svg"
+        }
+      ]
     }
   ],
-  "generated_at": "2026-12-07T14:32:28.068Z",
+  "generated_at": "2026-12-07T16:00:39.184Z",
   "commit_inventory": [
     {
-      "sha": "ae49450406141dd10faee22ad5a09eb9eb949b72",
+      "sha": "55dafe3c4206b4c4cd310c956559fa98838a1604",
       "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract.json inventory (Soft #266 gate)"
+      "summary": "feat(arkanoid): Soft #267 five locked power-ups and ball face slots"
     },
     {
-      "sha": "30a7a7592bc3c7ff6e73a8e01a44d41271c8a449",
+      "sha": "bdf7d260bb49d7f78d42b76d63409db70b63acae",
       "date": "2026-12-07",
-      "summary": "Soft #266 — align overlay DOM with UI draft; add smoke route test"
-    },
-    {
-      "sha": "a5efdc2c67a9428697f0fa77d047203e9868d4f6",
-      "date": "2026-12-07",
-      "summary": "chore: align Soft #265 feature-contract evidence to reachable sha"
-    },
-    {
-      "sha": "55ae6f061f83d7a1fbc465581baf985cc31ef9e1",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract.json for Soft #266"
-    },
-    {
-      "sha": "44aac4318445cb3ba45f0c210494c059ea59fa72",
-      "date": "2026-12-07",
-      "summary": "chore: Soft #266 — feature contract evidence sha"
-    },
-    {
-      "sha": "f2aa9de1c6103fe3bd87d645c8e646d9d2c773fe",
-      "date": "2026-12-07",
-      "summary": "Soft #266 — port ARKANOID classic draft to /ARKANOID (Preview)"
+      "summary": "Soft #266 — ARKANOID classic draft at /ARKANOID (#265)"
     },
     {
       "sha": "eefbae2beda4d41e4e0e72a83e0e5d1a62f04a0a",
@@ -8080,7 +8102,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 649,
-    "total_feature_rows": 102
+    "total_commits_since_start": 645,
+    "total_feature_rows": 103
   }
 }
