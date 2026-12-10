@@ -2843,6 +2843,16 @@ export const FEATURE_CONTRACT_BASE = {
         },
         {
           type: "file_contains",
+          path: "src/lib/arkanoid/meta.ts",
+          snippet: 'ARKANOID_DISPLAY_NAME = "GearUp Ark"',
+        },
+        {
+          type: "file_contains",
+          path: "src/components/arkanoid/ArkanoidClassicDraft.tsx",
+          snippet: "ARKANOID_DISPLAY_NAME",
+        },
+        {
+          type: "file_contains",
           path: "src/lib/arkanoid/classic-draft-engine.ts",
           snippet: "空白鍵或點擊發射",
         },

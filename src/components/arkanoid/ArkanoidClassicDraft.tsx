@@ -14,6 +14,7 @@ import {
 } from "@/lib/arkanoid/classic-draft-engine";
 import { ARKANOID_BALL_FACE_PATHS } from "@/lib/arkanoid/ball-faces";
 import { drawClassicFrame, type ArkanoidBallFaceImages } from "@/lib/arkanoid/classic-draft-draw";
+import { ARKANOID_DISPLAY_NAME } from "@/lib/arkanoid/meta";
 import "./arkanoid-classic-draft.css";
 
 export function ArkanoidClassicDraft() {
@@ -42,7 +43,7 @@ export function ArkanoidClassicDraft() {
     (overlay: ArkanoidOverlay | null | undefined) => {
       if (!overlay) return;
       if (overlay.visible) {
-        showOverlay(overlay.title ?? "ARKANOID", overlay.message ?? "", overlay.button ?? "開始");
+        showOverlay(overlay.title ?? ARKANOID_DISPLAY_NAME, overlay.message ?? "", overlay.button ?? "開始");
       } else {
         hideOverlay();
       }
@@ -141,7 +142,7 @@ export function ArkanoidClassicDraft() {
   return (
     <div className="arkanoid-draft-root mx-auto flex w-full max-w-[480px] flex-col">
       <header>
-        <div className="title">ARKANOID</div>
+        <div className="title">{ARKANOID_DISPLAY_NAME}</div>
         <div className="stat">
           SCORE <b id="score">{score}</b>
         </div>
@@ -191,7 +192,7 @@ export function ArkanoidClassicDraft() {
         />
         <div ref={overlayRef} className="overlay" id="overlay">
           <h2 ref={ovTitleRef} id="ov-title">
-            ARKANOID
+            {ARKANOID_DISPLAY_NAME}
           </h2>
           <p ref={ovMsgRef} id="ov-msg">
             空白鍵或點擊發射
