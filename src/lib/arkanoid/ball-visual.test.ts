@@ -101,7 +101,7 @@ describe("arkanoid ball visual vs collision", () => {
       ARKANOID_BALL_VISUAL_R_NEAR_MIN
     );
     const center = ballDrawCenter(
-      { x: 280, y: 680, r: 6, vx: 0, vy: 0, stuck: true, faceIndex: 0 },
+      { x: 280, y: 680, r: 6, vx: 0, vy: 0, stuck: true, faceIndex: 0, speedFactor: 1 },
       samplePaddle,
       ARKANOID_BALL_VISUAL_R_NEAR_MIN
     );

@@ -3,6 +3,7 @@ import {
   ARKANOID_BALL_COLLISION_R,
   ARKANOID_COLS,
   ARKANOID_LIVES_START,
+  ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO,
   ARKANOID_PADDLE_BASE_W,
   ARKANOID_PADDLE_WIDE_CAP_MUL,
   ARKANOID_PADDLE_WIDE_MUL,
@@ -134,6 +135,44 @@ describe("arkanoid classic draft engine", () => {
     expect(state.balls.length).toBe(2);
     expect(state.balls[1].faceIndex).toBeGreaterThanOrEqual(0);
     expect(state.balls[1].faceIndex).toBeLessThan(ARKANOID_BALL_FACE_COUNT);
+  });
+
+  function ballSpeed(b: { vx: number; vy: number }): number {
+    return Math.hypot(b.vx, b.vy);
+  }
+
+  it("multi spawn makes second ball 5× slower and paddle bounce keeps the ratio", () => {
+    const state = createClassicState();
+    startClassicGame(state);
+    classicLaunch(state, () => 0.5);
+
+    const fastBall = state.balls[0]!;
+    const speedBefore = ballSpeed(fastBall);
+
+    applyPowerUp(state, "multi", () => 0.99);
+    expect(state.balls.length).toBe(2);
+
+    const slowBall = state.balls[1]!;
+    expect(slowBall.speedFactor).toBeCloseTo(
+      fastBall.speedFactor * ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO
+    );
+    expect(ballSpeed(slowBall)).toBeCloseTo(speedBefore / 5, 5);
+    expect(ballSpeed(fastBall)).toBeCloseTo(speedBefore, 5);
+
+    const ratioAfterSpawn = ballSpeed(fastBall) / ballSpeed(slowBall);
+    expect(ratioAfterSpawn).toBeCloseTo(5, 5);
+
+    const p = state.paddle;
+    for (const b of state.balls) {
+      b.y = p.y - p.h / 2 - b.r;
+      b.vy = Math.abs(b.vy);
+      if (b.vy === 0) b.vy = 120 * b.speedFactor;
+    }
+    classicStep(state, 0.016);
+
+    const ratioAfterPaddle = ballSpeed(fastBall) / ballSpeed(slowBall);
+    expect(ratioAfterPaddle).toBeCloseTo(5, 4);
+    expect(ballSpeed(slowBall)).toBeLessThan(ballSpeed(fastBall) / 4.5);
   });
 
   it("extra life increments lives", () => {

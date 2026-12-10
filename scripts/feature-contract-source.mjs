@@ -3005,6 +3005,26 @@ export const FEATURE_CONTRACT_BASE = {
         },
       ],
     },
+    {
+      id: "arkanoid-multiball-slow-second-ball",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
+      evidence_commits: ["5231c81"],
+      checks: [
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO = 0.2",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.test.ts",
+          snippet: "multi spawn makes second ball 5× slower",
+        },
+      ],
+    },
   ],
 };
 
