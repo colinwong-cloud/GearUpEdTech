@@ -14,9 +14,28 @@ export function middleware(request: NextRequest) {
     url.pathname = "/ARKANOID";
     return NextResponse.redirect(url, 301);
   }
+  if (
+    pathname === "/ark" ||
+    pathname === "/ark/" ||
+    pathname === "/ARK" ||
+    pathname === "/ARK/"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ARKANOID";
+    return NextResponse.rewrite(url);
+  }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/guides/ia", "/guides/ia/", "/arkanoid", "/arkanoid/"],
+  matcher: [
+    "/guides/ia",
+    "/guides/ia/",
+    "/arkanoid",
+    "/arkanoid/",
+    "/ark",
+    "/ark/",
+    "/ARK",
+    "/ARK/",
+  ],
 };

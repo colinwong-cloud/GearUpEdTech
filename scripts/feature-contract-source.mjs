@@ -2864,6 +2864,41 @@ export const FEATURE_CONTRACT_BASE = {
       ],
     },
     {
+      id: "arkanoid-short-url-ark",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "ARKANOID — public short URL /ark (rewrite, address bar stays /ark)",
+      evidence_commits: ["PLACEHOLDER"],
+      checks: [
+        {
+          type: "file_contains",
+          path: "vercel.json",
+          snippet: '"source": "/ark"',
+        },
+        {
+          type: "file_contains",
+          path: "vercel.json",
+          snippet: '"destination": "/ARKANOID"',
+        },
+        {
+          type: "file_contains",
+          path: "src/middleware.ts",
+          snippet: "NextResponse.rewrite(url)",
+        },
+        {
+          type: "file_contains",
+          path: "src/middleware.ts",
+          snippet: 'pathname === "/ark"',
+        },
+        {
+          type: "file_contains",
+          path: "tests/smoke/arkanoid.spec.ts",
+          snippet: "page.goto(\"/ark\")",
+        },
+      ],
+    },
+    {
       id: "arkanoid-powerups-ball-faces",
       month: "2026-12",
       category: "student",

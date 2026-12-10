@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("ARKANOID classic draft (Soft #266)", () => {
+  test("serves playable draft at /ark without changing the URL (rewrite)", async ({ page }) => {
+    await page.goto("/ark");
+
+    await expect(page).toHaveURL(/\/ark\/?$/);
+    await expect(page).toHaveTitle(/ARKANOID — 增分寶 GearUp Quiz/);
+    await expect(page.locator(".title")).toHaveText("ARKANOID");
+    await expect(page.getByRole("button", { name: "開始" })).toBeVisible();
+  });
+
   test("serves playable draft at /ARKANOID without login", async ({ page }) => {
     await page.goto("/ARKANOID");
 

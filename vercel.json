@@ -43,6 +43,24 @@
       "statusCode": 301
     }
   ],
+  "rewrites": [
+    {
+      "source": "/ark",
+      "destination": "/ARKANOID"
+    },
+    {
+      "source": "/ark/",
+      "destination": "/ARKANOID"
+    },
+    {
+      "source": "/ARK",
+      "destination": "/ARKANOID"
+    },
+    {
+      "source": "/ARK/",
+      "destination": "/ARKANOID"
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron-recalculate-averages?part=rank",
