@@ -2864,6 +2864,41 @@ export const FEATURE_CONTRACT_BASE = {
       ],
     },
     {
+      id: "arkanoid-short-url-ark",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "ARKANOID — public short URL /ark (rewrite, address bar stays /ark)",
+      evidence_commits: ["2b1d9c3"],
+      checks: [
+        {
+          type: "file_contains",
+          path: "vercel.json",
+          snippet: '"source": "/ark"',
+        },
+        {
+          type: "file_contains",
+          path: "vercel.json",
+          snippet: '"destination": "/ARKANOID"',
+        },
+        {
+          type: "file_contains",
+          path: "src/middleware.ts",
+          snippet: "NextResponse.rewrite(url)",
+        },
+        {
+          type: "file_contains",
+          path: "src/middleware.ts",
+          snippet: 'pathname === "/ark"',
+        },
+        {
+          type: "file_contains",
+          path: "tests/smoke/arkanoid.spec.ts",
+          snippet: "page.goto(\"/ark\")",
+        },
+      ],
+    },
+    {
       id: "arkanoid-powerups-ball-faces",
       month: "2026-12",
       category: "student",
@@ -2911,7 +2946,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
-      evidence_commits: ["bcabb4c"],
+      evidence_commits: ["a970157"],
       checks: [
         {
           type: "file_contains",
@@ -2932,6 +2967,31 @@ export const FEATURE_CONTRACT_BASE = {
           type: "file_contains",
           path: "src/lib/arkanoid/classic-draft-engine.test.ts",
           snippet: "22 trick bricks (5/5/5/5/2)",
+        },
+      ],
+    },
+    {
+      id: "arkanoid-ball-5x-midcourt-visual",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "ARKANOID — 5× mid-court ball visual with brick/paddle shrink (Preview)",
+      evidence_commits: ["8b2d26f"],
+      checks: [
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-visual.ts",
+          snippet: "ARKANOID_BALL_VISUAL_R_OPEN = 80",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "ARKANOID_BALL_COLLISION_R = 6",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-visual.ts",
+          snippet: "ARKANOID_BRICK_PROXIMITY_PX = 120",
         },
       ],
     },

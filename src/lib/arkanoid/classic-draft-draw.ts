@@ -176,8 +176,8 @@ export function drawClassicFrame(
   ctx.fill();
 
   for (const b of state.balls) {
-    const visualR = computeBallVisualRadius(b.x, b.y, b.stuck, state.bricks);
-    const { x: drawX, y: drawY } = ballDrawCenter(b, p);
+    const visualR = computeBallVisualRadius(b.x, b.y, b.stuck, state.bricks, p, b.vy);
+    const { x: drawX, y: drawY } = ballDrawCenter(b, p, visualR);
     drawBall(ctx, drawX, drawY, visualR, b.faceIndex, faceImages);
   }
 
