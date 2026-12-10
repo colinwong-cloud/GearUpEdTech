@@ -4810,6 +4810,16 @@
         },
         {
           "type": "file_contains",
+          "path": "src/lib/arkanoid/meta.ts",
+          "snippet": "ARKANOID_DISPLAY_NAME = \"GearUp Ark\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/components/arkanoid/ArkanoidClassicDraft.tsx",
+          "snippet": "ARKANOID_DISPLAY_NAME"
+        },
+        {
+          "type": "file_contains",
           "path": "src/lib/arkanoid/classic-draft-engine.ts",
           "snippet": "空白鍵或點擊發射"
         },
@@ -4971,62 +4981,17 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T15:12:40.970Z",
+  "generated_at": "2026-12-10T15:36:35.018Z",
   "commit_inventory": [
     {
-      "sha": "97261d42a53fdb7afa998972e76ee72c92b4db1a",
+      "sha": "be16abd1be0fa5e5fe66c7a716d5aed70de63efb",
       "date": "2026-12-10",
-      "summary": "chore: point /ark feature contract evidence at 2b1d9c3"
+      "summary": "feat(arkanoid): rename user-visible game title to GearUp Ark"
     },
     {
-      "sha": "34f789eb255644e5e8ceaf67072c59cbc144a5fa",
+      "sha": "249eb5ab559549044cdfed25b7d3df8f2303ea9b",
       "date": "2026-12-10",
-      "summary": "chore: point /ark feature contract evidence at 2b1d9c3"
-    },
-    {
-      "sha": "2b1d9c35283c17eb515cab6325deac48a89dcb5c",
-      "date": "2026-12-10",
-      "summary": "feat(arkanoid): short public URL /ark rewrites to /ARKANOID"
-    },
-    {
-      "sha": "416d0aec9a4d8513b65f3146daeabeddd60a4b92",
-      "date": "2026-12-10",
-      "summary": "chore: refresh feature contract inventory"
-    },
-    {
-      "sha": "36bec35489baa6565f5d5bfecd757fa0b3d43d5e",
-      "date": "2026-12-10",
-      "summary": "chore: point 5x ball feature evidence at 8b2d26f"
-    },
-    {
-      "sha": "2e65ade72781c131015f3e1c4ba7b9f74d3f69a6",
-      "date": "2026-12-10",
-      "summary": "chore: refresh feature contract inventory"
-    },
-    {
-      "sha": "8b2d26f86b8adbccdc4fcc89a6438039c1884239",
-      "date": "2026-12-10",
-      "summary": "fix(arkanoid): full 5× ball in open mid-court, short brick/paddle bands"
-    },
-    {
-      "sha": "ebe8bf56b9262ad11de9e92479b14b0b0e976af9",
-      "date": "2026-12-10",
-      "summary": "chore: fix Soft #268 feature contract evidence commit ref"
-    },
-    {
-      "sha": "031bfbfbe22b34e5e2315c8722b3dfa67faf53bd",
-      "date": "2026-12-10",
-      "summary": "chore: add evidence commit for ARKANOID 5× ball feature contract"
-    },
-    {
-      "sha": "9b6f2c83c8cf9aa726a9eea4131c3da8badfc213",
-      "date": "2026-12-10",
-      "summary": "chore: refresh feature contract for ARKANOID 5× ball visual"
-    },
-    {
-      "sha": "b5e29b864de92dfef76e7fcb24a9d04676ddd08a",
-      "date": "2026-12-10",
-      "summary": "feat(arkanoid): 5× mid-court ball visual with brick/paddle/wall shrink"
+      "summary": "ARKANOID — 5× mid-court ball visual + short URL /ark (#268)"
     },
     {
       "sha": "a9701572405ad0210b252addafa152531851cbf7",
@@ -8260,7 +8225,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 657,
+    "total_commits_since_start": 648,
     "total_feature_rows": 106
   }
 }
