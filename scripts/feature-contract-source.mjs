@@ -2879,7 +2879,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "ARKANOID — public short URL /ark (rewrite, address bar stays /ark)",
-      evidence_commits: ["2b1d9c3"],
+      evidence_commits: ["249eb5a"],
       checks: [
         {
           type: "file_contains",
