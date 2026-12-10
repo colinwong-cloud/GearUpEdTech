@@ -4847,7 +4847,7 @@
       "priority": "medium",
       "title": "ARKANOID — public short URL /ark (rewrite, address bar stays /ark)",
       "evidence_commits": [
-        "2b1d9c3"
+        "249eb5a"
       ],
       "checks": [
         {
@@ -4960,7 +4960,7 @@
       "priority": "medium",
       "title": "ARKANOID — 5× mid-court ball visual with brick/paddle shrink (Preview)",
       "evidence_commits": [
-        "8b2d26f"
+        "249eb5a"
       ],
       "checks": [
         {
@@ -4981,8 +4981,23 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T15:36:35.018Z",
+  "generated_at": "2026-12-10T15:38:00.059Z",
   "commit_inventory": [
+    {
+      "sha": "35b2c197109330c3aace42acf0f9134b6f79f582",
+      "date": "2026-12-10",
+      "summary": "chore: refresh feature contract inventory"
+    },
+    {
+      "sha": "f2af9dae46e488e2e75cfe5f6ff1a4424e3437f1",
+      "date": "2026-12-10",
+      "summary": "chore: fix arkanoid /ark feature evidence commit after squash"
+    },
+    {
+      "sha": "218c03737c2ec27271507680213820963b55d97f",
+      "date": "2026-12-10",
+      "summary": "chore: refresh feature contract for GearUp Ark display name"
+    },
     {
       "sha": "be16abd1be0fa5e5fe66c7a716d5aed70de63efb",
       "date": "2026-12-10",
@@ -8225,7 +8240,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 648,
+    "total_commits_since_start": 651,
     "total_feature_rows": 106
   }
 }
