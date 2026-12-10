@@ -4913,7 +4913,7 @@
       "priority": "medium",
       "title": "ARKANOID — 5× mid-court ball visual with brick/paddle shrink (Preview)",
       "evidence_commits": [
-        "9abb893"
+        "2617239"
       ],
       "checks": [
         {
@@ -4934,10 +4934,10 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T15:07:02.326Z",
+  "generated_at": "2026-12-10T15:08:09.970Z",
   "commit_inventory": [
     {
-      "sha": "2617239023c59e021fe85698233db743b45d30cd",
+      "sha": "8b2d26f86b8adbccdc4fcc89a6438039c1884239",
       "date": "2026-12-10",
       "summary": "fix(arkanoid): full 5× ball in open mid-court, short brick/paddle bands"
     },
