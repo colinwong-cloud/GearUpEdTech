@@ -4912,7 +4912,9 @@
       "category": "student",
       "priority": "medium",
       "title": "ARKANOID — 5× mid-court ball visual with brick/paddle/wall shrink (Preview)",
-      "evidence_commits": [],
+      "evidence_commits": [
+        "b5e29b8"
+      ],
       "checks": [
         {
           "type": "file_contains",
@@ -4932,8 +4934,13 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T14:59:58.348Z",
+  "generated_at": "2026-12-10T15:00:06.357Z",
   "commit_inventory": [
+    {
+      "sha": "9b6f2c83c8cf9aa726a9eea4131c3da8badfc213",
+      "date": "2026-12-10",
+      "summary": "chore: refresh feature contract for ARKANOID 5× ball visual"
+    },
     {
       "sha": "b5e29b864de92dfef76e7fcb24a9d04676ddd08a",
       "date": "2026-12-10",
@@ -8171,7 +8178,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 647,
+    "total_commits_since_start": 648,
     "total_feature_rows": 105
   }
 }

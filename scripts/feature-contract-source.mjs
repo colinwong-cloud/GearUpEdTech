@@ -2941,7 +2941,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "ARKANOID — 5× mid-court ball visual with brick/paddle/wall shrink (Preview)",
-      evidence_commits: [],
+      evidence_commits: ["b5e29b8"],
       checks: [
         {
           type: "file_contains",
