@@ -2940,8 +2940,8 @@ export const FEATURE_CONTRACT_BASE = {
       month: "2026-12",
       category: "student",
       priority: "medium",
-      title: "ARKANOID — 5× mid-court ball visual with brick/paddle/wall shrink (Preview)",
-      evidence_commits: ["b5e29b8"],
+      title: "ARKANOID — 5× mid-court ball visual with brick/paddle shrink (Preview)",
+      evidence_commits: ["2617239"],
       checks: [
         {
           type: "file_contains",
@@ -2956,7 +2956,7 @@ export const FEATURE_CONTRACT_BASE = {
         {
           type: "file_contains",
           path: "src/lib/arkanoid/ball-visual.ts",
-          snippet: "ARKANOID_BRICK_PROXIMITY_PX = 240",
+          snippet: "ARKANOID_BRICK_PROXIMITY_PX = 120",
         },
       ],
     },

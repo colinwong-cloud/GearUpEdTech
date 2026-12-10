@@ -5,13 +5,13 @@ import {
   ARKANOID_BALL_VISUAL_R_OPEN,
   ARKANOID_BRICK_PROXIMITY_PX,
   ARKANOID_PADDLE_PROXIMITY_PX,
-  ARKANOID_WALL_PROXIMITY_PX,
   ballDrawCenter,
   computeBallVisualRadius,
   distancePointToBrickBox,
+  nearestLiveBrickDistance,
 } from "@/lib/arkanoid/ball-visual";
 import type { ArkanoidBrick } from "@/lib/arkanoid/classic-draft-engine";
-import { ARKANOID_CANVAS_W } from "@/lib/arkanoid/classic-draft-engine";
+import { createClassicState, makeClassicBricks } from "@/lib/arkanoid/classic-draft-engine";
 
 const sampleBrick: ArkanoidBrick = {
   x: 250,
@@ -23,18 +23,43 @@ const sampleBrick: ArkanoidBrick = {
 };
 
 const samplePaddle = { x: 280, y: 684, w: 88, h: 12 };
-const INNER_WALL_INSET = 8;
+
+/** Owner screenshot mapped onto the 560×720 canvas (open mid-court, left side). */
+const OWNER_SCREENSHOT_X = 72;
+const OWNER_SCREENSHOT_Y = 357;
 
 describe("arkanoid ball visual vs collision", () => {
   it("keeps collision radius separate from open visual radius", () => {
     expect(ARKANOID_BALL_COLLISION_R).toBe(6);
     expect(ARKANOID_BALL_VISUAL_R_OPEN).toBe(80);
-    expect(ARKANOID_BRICK_PROXIMITY_PX).toBe(240);
-    expect(ARKANOID_PADDLE_PROXIMITY_PX).toBe(240);
-    expect(ARKANOID_WALL_PROXIMITY_PX).toBe(240);
+    expect(ARKANOID_BRICK_PROXIMITY_PX).toBe(120);
+    expect(ARKANOID_PADDLE_PROXIMITY_PX).toBe(120);
     expect(computeBallVisualRadius(280, 500, false, [sampleBrick], samplePaddle, -120)).toBe(
       ARKANOID_BALL_VISUAL_R_OPEN
     );
+  });
+
+  it("draws radius 80 at the owner screenshot open-middle position", () => {
+    const bricks = makeClassicBricks();
+    const paddle = createClassicState().paddle;
+    expect(nearestLiveBrickDistance(OWNER_SCREENSHOT_X, OWNER_SCREENSHOT_Y, bricks)).toBeCloseTo(
+      144,
+      0
+    );
+    expect(
+      computeBallVisualRadius(OWNER_SCREENSHOT_X, OWNER_SCREENSHOT_Y, false, bricks, paddle, -120)
+    ).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
+    expect(
+      computeBallVisualRadius(OWNER_SCREENSHOT_X, OWNER_SCREENSHOT_Y, false, bricks, paddle, 120)
+    ).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
+  });
+
+  it("stays large on the left edge of open mid-court (no side-wall shrink)", () => {
+    const bricks = makeClassicBricks();
+    const paddle = createClassicState().paddle;
+    expect(
+      computeBallVisualRadius(OWNER_SCREENSHOT_X, OWNER_SCREENSHOT_Y, false, bricks, paddle, 0)
+    ).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
   });
 
   it("shrinks visual radius within the brick proximity band", () => {
@@ -82,20 +107,6 @@ describe("arkanoid ball visual vs collision", () => {
     );
     const paddleTop = samplePaddle.y - samplePaddle.h / 2;
     expect(center.y).toBe(paddleTop - ARKANOID_BALL_VISUAL_R_NEAR_MIN);
-  });
-
-  it("shrinks near side walls so large art is not clipped", () => {
-    const nearLeft = computeBallVisualRadius(
-      INNER_WALL_INSET + 40,
-      400,
-      false,
-      [],
-      samplePaddle,
-      -100
-    );
-    const midX = computeBallVisualRadius(ARKANOID_CANVAS_W / 2, 400, false, [], samplePaddle, -100);
-    expect(nearLeft).toBeLessThan(ARKANOID_BALL_VISUAL_R_OPEN);
-    expect(midX).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
   });
 
   it("measures distance to brick box for proximity", () => {

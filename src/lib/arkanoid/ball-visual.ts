@@ -1,8 +1,5 @@
 import type { ArkanoidBall, ArkanoidBrick } from "@/lib/arkanoid/classic-draft-engine";
-import {
-  ARKANOID_BALL_COLLISION_R,
-  ARKANOID_CANVAS_W,
-} from "@/lib/arkanoid/classic-draft-engine";
+import { ARKANOID_BALL_COLLISION_R } from "@/lib/arkanoid/classic-draft-engine";
 
 /** Open mid-court play — 5× Soft #268 readable size (diameter 160). */
 export const ARKANOID_BALL_VISUAL_R_OPEN = 80;
@@ -14,18 +11,13 @@ export const ARKANOID_BALL_VISUAL_R_NEAR_MIN = 7;
 export const ARKANOID_BALL_VISUAL_R_NEAR_MAX = 8;
 
 /**
- * Start shrinking within this center-to-surface distance of a live brick AABB.
- * Scaled 5× from Soft #268’s 48px band for open visual radius 16 → 80.
+ * Shrink band for live bricks — short enough that open mid-court (~144px below the brick
+ * field at the owner screenshot) stays at {@link ARKANOID_BALL_VISUAL_R_OPEN}.
  */
-export const ARKANOID_BRICK_PROXIMITY_PX = 240;
+export const ARKANOID_BRICK_PROXIMITY_PX = 120;
 
-/** Same scale as brick band — applies when vy > 0 toward the paddle. */
-export const ARKANOID_PADDLE_PROXIMITY_PX = 240;
-
-/** Side inner walls at x=8 / x=W−8 — shrink so radius-80 art is not clipped. */
-export const ARKANOID_WALL_PROXIMITY_PX = 240;
-
-const INNER_WALL_INSET = 8;
+/** Same band when vy > 0 toward the paddle (open mid-court above the band stays large). */
+export const ARKANOID_PADDLE_PROXIMITY_PX = 120;
 
 export function distancePointToBrickBox(
   x: number,
@@ -60,10 +52,6 @@ function distancePointToPaddleBox(
   return distancePointToBrickBox(x, y, { x: left, y: top, w: paddle.w, h: paddle.h });
 }
 
-function nearestSideWallDistance(x: number, canvasW = ARKANOID_CANVAS_W): number {
-  return Math.min(x - INNER_WALL_INSET, canvasW - INNER_WALL_INSET - x);
-}
-
 function lerpVisualFromProximity(distance: number, proximityPx: number): number {
   if (!Number.isFinite(distance) || distance >= proximityPx) {
     return ARKANOID_BALL_VISUAL_R_OPEN;
@@ -77,6 +65,7 @@ function lerpVisualFromProximity(distance: number, proximityPx: number): number 
 
 /**
  * Visual radius only — physics / paddle collisions always use {@link ARKANOID_BALL_COLLISION_R}.
+ * Side walls may clip the large sprite; open mid-court does not shrink for horizontal position.
  */
 export function computeBallVisualRadius(
   ballX: number,
@@ -103,12 +92,7 @@ export function computeBallVisualRadius(
     );
   }
 
-  const wallR = lerpVisualFromProximity(
-    nearestSideWallDistance(ballX),
-    ARKANOID_WALL_PROXIMITY_PX
-  );
-
-  return Math.min(brickR, paddleR, wallR);
+  return Math.min(brickR, paddleR);
 }
 
 /** Stuck/serve: small visual centred on paddle top, not sinking through the paddle face. */

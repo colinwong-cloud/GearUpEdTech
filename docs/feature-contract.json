@@ -4911,9 +4911,9 @@
       "month": "2026-12",
       "category": "student",
       "priority": "medium",
-      "title": "ARKANOID — 5× mid-court ball visual with brick/paddle/wall shrink (Preview)",
+      "title": "ARKANOID — 5× mid-court ball visual with brick/paddle shrink (Preview)",
       "evidence_commits": [
-        "b5e29b8"
+        "9abb893"
       ],
       "checks": [
         {
@@ -4929,13 +4929,23 @@
         {
           "type": "file_contains",
           "path": "src/lib/arkanoid/ball-visual.ts",
-          "snippet": "ARKANOID_BRICK_PROXIMITY_PX = 240"
+          "snippet": "ARKANOID_BRICK_PROXIMITY_PX = 120"
         }
       ]
     }
   ],
-  "generated_at": "2026-12-10T15:00:11.051Z",
+  "generated_at": "2026-12-10T15:07:02.326Z",
   "commit_inventory": [
+    {
+      "sha": "2617239023c59e021fe85698233db743b45d30cd",
+      "date": "2026-12-10",
+      "summary": "fix(arkanoid): full 5× ball in open mid-court, short brick/paddle bands"
+    },
+    {
+      "sha": "ebe8bf56b9262ad11de9e92479b14b0b0e976af9",
+      "date": "2026-12-10",
+      "summary": "chore: fix Soft #268 feature contract evidence commit ref"
+    },
     {
       "sha": "031bfbfbe22b34e5e2315c8722b3dfa67faf53bd",
       "date": "2026-12-10",
@@ -8183,7 +8193,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 649,
+    "total_commits_since_start": 651,
     "total_feature_rows": 105
   }
 }
