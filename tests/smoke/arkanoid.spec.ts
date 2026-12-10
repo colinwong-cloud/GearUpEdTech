@@ -5,16 +5,16 @@ test.describe("ARKANOID classic draft (Soft #266)", () => {
     await page.goto("/ark");
 
     await expect(page).toHaveURL(/\/ark\/?$/);
-    await expect(page).toHaveTitle(/ARKANOID — 增分寶 GearUp Quiz/);
-    await expect(page.locator(".title")).toHaveText("ARKANOID");
+    await expect(page).toHaveTitle(/GearUp Ark — 增分寶 GearUp Quiz/);
+    await expect(page.locator(".title")).toHaveText("GearUp Ark");
     await expect(page.getByRole("button", { name: "開始" })).toBeVisible();
   });
 
   test("serves playable draft at /ARKANOID without login", async ({ page }) => {
     await page.goto("/ARKANOID");
 
-    await expect(page).toHaveTitle(/ARKANOID — 增分寶 GearUp Quiz/);
-    await expect(page.locator(".title")).toHaveText("ARKANOID");
+    await expect(page).toHaveTitle(/GearUp Ark — 增分寶 GearUp Quiz/);
+    await expect(page.locator(".title")).toHaveText("GearUp Ark");
     await expect(page.locator("#score")).toHaveText("0");
     await expect(page.locator("#ov-msg")).toHaveText("空白鍵或點擊發射");
     await expect(page.getByRole("button", { name: "開始" })).toBeVisible();

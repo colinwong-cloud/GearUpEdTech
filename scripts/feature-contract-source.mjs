@@ -2843,6 +2843,16 @@ export const FEATURE_CONTRACT_BASE = {
         },
         {
           type: "file_contains",
+          path: "src/lib/arkanoid/meta.ts",
+          snippet: 'ARKANOID_DISPLAY_NAME = "GearUp Ark"',
+        },
+        {
+          type: "file_contains",
+          path: "src/components/arkanoid/ArkanoidClassicDraft.tsx",
+          snippet: "ARKANOID_DISPLAY_NAME",
+        },
+        {
+          type: "file_contains",
           path: "src/lib/arkanoid/classic-draft-engine.ts",
           snippet: "空白鍵或點擊發射",
         },
@@ -2869,7 +2879,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "ARKANOID — public short URL /ark (rewrite, address bar stays /ark)",
-      evidence_commits: ["2b1d9c3"],
+      evidence_commits: ["249eb5a"],
       checks: [
         {
           type: "file_contains",
@@ -2976,7 +2986,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "ARKANOID — 5× mid-court ball visual with brick/paddle shrink (Preview)",
-      evidence_commits: ["8b2d26f"],
+      evidence_commits: ["249eb5a"],
       checks: [
         {
           type: "file_contains",

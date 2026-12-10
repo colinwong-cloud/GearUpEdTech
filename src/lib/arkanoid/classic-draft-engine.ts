@@ -2,6 +2,7 @@
 
 import { pickRandomBallFaceIndex } from "@/lib/arkanoid/ball-faces";
 import { applyClassicPowerBricks } from "@/lib/arkanoid/classic-trick-placement";
+import { ARKANOID_DISPLAY_NAME } from "@/lib/arkanoid/meta";
 
 export const ARKANOID_CANVAS_W = 560;
 export const ARKANOID_CANVAS_H = 720;
@@ -474,7 +475,7 @@ export function classicStep(state: ArkanoidClassicState, dt: number): ArkanoidOv
 export function initialClassicOverlay(): ArkanoidOverlay {
   return {
     visible: true,
-    title: "ARKANOID",
+    title: ARKANOID_DISPLAY_NAME,
     message: "空白鍵或點擊發射",
     button: "開始",
   };
