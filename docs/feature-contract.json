@@ -4905,54 +4905,44 @@
           "snippet": "22 trick bricks (5/5/5/5/2)"
         }
       ]
+    },
+    {
+      "id": "arkanoid-ball-5x-midcourt-visual",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "ARKANOID — 5× mid-court ball visual with brick/paddle/wall shrink (Preview)",
+      "evidence_commits": [],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/ball-visual.ts",
+          "snippet": "ARKANOID_BALL_VISUAL_R_OPEN = 80"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "ARKANOID_BALL_COLLISION_R = 6"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/ball-visual.ts",
+          "snippet": "ARKANOID_BRICK_PROXIMITY_PX = 240"
+        }
+      ]
     }
   ],
-  "generated_at": "2026-12-07T17:28:38.748Z",
+  "generated_at": "2026-12-10T14:59:58.348Z",
   "commit_inventory": [
     {
-      "sha": "182166b9b099ee8247ee5b862818f23acc9c3e6d",
-      "date": "2026-12-07",
-      "summary": "chore: pin Soft #268 feature-contract evidence to SoT commit"
+      "sha": "b5e29b864de92dfef76e7fcb24a9d04676ddd08a",
+      "date": "2026-12-10",
+      "summary": "feat(arkanoid): 5× mid-court ball visual with brick/paddle/wall shrink"
     },
     {
-      "sha": "bcabb4cda53743c4b3c0948d0ec8d0cfa2c5b02c",
-      "date": "2026-12-07",
-      "summary": "Soft #268 SoT: 22 tricks 5/5/5/5/2 and visual radius 16"
-    },
-    {
-      "sha": "2ac8aaed7a09180af1e74b54d23992d6181a975d",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract.json"
-    },
-    {
-      "sha": "6d867c4d63bcf781483d20f567aabb657aba4962",
-      "date": "2026-12-07",
-      "summary": "chore: point Soft #267 contract evidence at main squash"
-    },
-    {
-      "sha": "4f473945e43d2cebac71d6ee2ccdd1467951a004",
-      "date": "2026-12-07",
-      "summary": "chore: align ARKANOID #267 feature-contract evidence with squash on main"
-    },
-    {
-      "sha": "011cb1cdc0774f1b7785f465117e14d6c619d94b",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract.json after evidence pin"
-    },
-    {
-      "sha": "3c5180e1dc5306563a2dc59a57ec0ed66a404e30",
-      "date": "2026-12-07",
-      "summary": "chore: pin Soft #268 feature-contract evidence commit"
-    },
-    {
-      "sha": "57144b8a5cfaec60756919d37989433d61814c3f",
-      "date": "2026-12-07",
-      "summary": "chore: refresh feature-contract inventory for Soft #268"
-    },
-    {
-      "sha": "7fe57cd77014ae1d965df14bd72474afc88014e7",
-      "date": "2026-12-07",
-      "summary": "Soft #268: ~20% trick bricks and scaled ball visual radius"
+      "sha": "a9701572405ad0210b252addafa152531851cbf7",
+      "date": "2026-12-10",
+      "summary": "Soft #268 — ARKANOID ~20% trick bricks + readable ball (#267)"
     },
     {
       "sha": "446e5cb4fc18c6d558fd8f4872cabf316a79c4e3",
@@ -8181,7 +8171,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 654,
-    "total_feature_rows": 104
+    "total_commits_since_start": 647,
+    "total_feature_rows": 105
   }
 }
