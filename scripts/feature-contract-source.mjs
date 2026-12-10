@@ -2935,6 +2935,31 @@ export const FEATURE_CONTRACT_BASE = {
         },
       ],
     },
+    {
+      id: "arkanoid-ball-5x-midcourt-visual",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "ARKANOID — 5× mid-court ball visual with brick/paddle/wall shrink (Preview)",
+      evidence_commits: [],
+      checks: [
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-visual.ts",
+          snippet: "ARKANOID_BALL_VISUAL_R_OPEN = 80",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "ARKANOID_BALL_COLLISION_R = 6",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-visual.ts",
+          snippet: "ARKANOID_BRICK_PROXIMITY_PX = 240",
+        },
+      ],
+    },
   ],
 };
 

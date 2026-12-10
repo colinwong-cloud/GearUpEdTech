@@ -60,11 +60,16 @@ describe("arkanoid classic draft engine", () => {
     expect(Math.max(...perRow.values())).toBeLessThanOrEqual(4);
   });
 
-  it("keeps collision radius 6 while open visual radius is 16", () => {
+  it("keeps collision radius 6 while open visual radius is 80", () => {
     const bricks = makeClassicBricks();
+    const paddle = createClassicState().paddle;
     expect(primaryBall(createClassicState()).r).toBe(ARKANOID_BALL_COLLISION_R);
-    expect(computeBallVisualRadius(280, 500, false, bricks)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
-    expect(computeBallVisualRadius(280, 500, true, bricks)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
+    expect(computeBallVisualRadius(280, 500, false, bricks, paddle, -120)).toBe(
+      ARKANOID_BALL_VISUAL_R_OPEN
+    );
+    expect(computeBallVisualRadius(280, 500, true, bricks, paddle)).toBeLessThan(
+      ARKANOID_BALL_VISUAL_R_OPEN
+    );
   });
 
   it("start overlay flow moves to ready and signals hide", () => {
