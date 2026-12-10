@@ -1,12 +1,26 @@
-/** Ported from GearUp UI ARKANOID-classic-draft.html (Soft #266); Soft #267 power-ups + ball faces. */
+/** Ported from GearUp UI ARKANOID-classic-draft.html (Soft #266); Soft #267 power-ups + ball faces; Soft #268 trick density + ball visual scale. */
 
 import { pickRandomBallFaceIndex } from "@/lib/arkanoid/ball-faces";
+import { applyClassicPowerBricks } from "@/lib/arkanoid/classic-trick-placement";
 
 export const ARKANOID_CANVAS_W = 560;
 export const ARKANOID_CANVAS_H = 720;
 export const ARKANOID_COLS = 14;
 export const ARKANOID_ROWS = 8;
 export const ARKANOID_LIVES_START = 3;
+
+/** Physics / collision radius — unchanged when visual draw radius scales (Soft #268). */
+export const ARKANOID_BALL_COLLISION_R = 6;
+
+export const ARKANOID_BRICK_LAYOUT = {
+  top: 64,
+  left: 16,
+  right: 16,
+  gap: 3,
+  brickH: 16,
+  rowGap: 3,
+  rows: ARKANOID_ROWS,
+} as const;
 
 export const ARKANOID_PADDLE_BASE_W = 88;
 export const ARKANOID_PADDLE_WIDE_MUL = 1.5;
@@ -73,14 +87,6 @@ export interface ArkanoidClassicState {
   powerToastRemaining: number;
 }
 
-const POWER_PLACEMENTS: { row: number; col: number; kind: ArkanoidPowerKind }[] = [
-  { row: 0, col: 2, kind: "widen" },
-  { row: 0, col: 5, kind: "multi" },
-  { row: 0, col: 8, kind: "slow" },
-  { row: 0, col: 11, kind: "fast" },
-  { row: 1, col: 7, kind: "extraLife" },
-];
-
 const WIDEN_DURATION_S = 8;
 const SPEED_MOD_DURATION_S = 8;
 const SLOW_SPEED_MUL = 0.7;
@@ -90,7 +96,7 @@ function createBall(stuck: boolean, randomUnit: () => number): ArkanoidBall {
   return {
     x: 0,
     y: 0,
-    r: 6,
+    r: ARKANOID_BALL_COLLISION_R,
     vx: 0,
     vy: 0,
     stuck,
@@ -202,32 +208,22 @@ export function makeClassicBricks(
   COLS = ARKANOID_COLS,
   ROWS = ARKANOID_ROWS
 ): ArkanoidBrick[] {
-  const gap = 3;
-  const top = 64;
-  const left = 16;
-  const right = 16;
+  const { top, left, right, gap, brickH, rowGap } = ARKANOID_BRICK_LAYOUT;
   const bw = (W - left - right - gap * (COLS - 1)) / COLS;
-  const bh = 16;
   const bricks: ArkanoidBrick[] = [];
   for (let r = 0; r < ROWS; r += 1) {
     for (let c = 0; c < COLS; c += 1) {
       bricks.push({
         x: left + c * (bw + gap),
-        y: top + r * (bh + gap),
+        y: top + r * (rowGap + brickH),
         w: bw,
-        h: bh,
+        h: brickH,
         live: true,
         color: ARKANOID_BRICK_COLORS[r] ?? "#888",
       });
     }
   }
-  for (const { row, col, kind } of POWER_PLACEMENTS) {
-    const idx = row * COLS + col;
-    const brick = bricks[idx];
-    if (!brick) continue;
-    brick.powerUp = kind;
-    brick.color = kind === "extraLife" ? "#ffd86b" : "#e8ecf8";
-  }
+  applyClassicPowerBricks(bricks, COLS, ROWS);
   return bricks;
 }
 

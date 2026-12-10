@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ARKANOID_BALL_COLLISION_R,
   ARKANOID_COLS,
   ARKANOID_LIVES_START,
   ARKANOID_PADDLE_BASE_W,
@@ -18,19 +19,52 @@ import {
   startClassicGame,
 } from "@/lib/arkanoid/classic-draft-engine";
 import { ARKANOID_BALL_FACE_COUNT } from "@/lib/arkanoid/ball-faces";
+import {
+  ARKANOID_BALL_VISUAL_R_OPEN,
+  computeBallVisualRadius,
+} from "@/lib/arkanoid/ball-visual";
+import {
+  ARKANOID_TRICK_COUNT,
+  ARKANOID_TRICK_KIND_QUOTA,
+  classicTrickTargetCount,
+  countClassicTrickBricks,
+  countClassicTrickKinds,
+} from "@/lib/arkanoid/classic-trick-placement";
 
 describe("arkanoid classic draft engine", () => {
   it("builds the 14×8 brick grid", () => {
     expect(makeClassicBricks().length).toBe(ARKANOID_COLS * ARKANOID_ROWS);
   });
 
-  it("places five power-up bricks including rare extra life", () => {
+  it("places 22 trick bricks (5/5/5/5/2) per Soft #268 SoT", () => {
     const bricks = makeClassicBricks();
     const power = bricks.filter((b) => b.powerUp);
-    expect(power).toHaveLength(5);
+    const total = bricks.length;
+    expect(total).toBe(112);
+    expect(countClassicTrickBricks(bricks)).toBe(ARKANOID_TRICK_COUNT);
+    expect(classicTrickTargetCount(total)).toBe(22);
+    expect(countClassicTrickKinds(bricks)).toEqual(ARKANOID_TRICK_KIND_QUOTA);
     expect(new Set(power.map((b) => b.powerUp))).toEqual(
       new Set(["widen", "multi", "slow", "fast", "extraLife"])
     );
+  });
+
+  it("spreads trick marks across rows instead of one corner", () => {
+    const bricks = makeClassicBricks();
+    const power = bricks.filter((b) => b.powerUp);
+    const perRow = new Map<number, number>();
+    for (const b of power) {
+      perRow.set(b.y, (perRow.get(b.y) ?? 0) + 1);
+    }
+    expect(perRow.size).toBeGreaterThanOrEqual(6);
+    expect(Math.max(...perRow.values())).toBeLessThanOrEqual(4);
+  });
+
+  it("keeps collision radius 6 while open visual radius is 16", () => {
+    const bricks = makeClassicBricks();
+    expect(primaryBall(createClassicState()).r).toBe(ARKANOID_BALL_COLLISION_R);
+    expect(computeBallVisualRadius(280, 500, false, bricks)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
+    expect(computeBallVisualRadius(280, 500, true, bricks)).toBe(ARKANOID_BALL_VISUAL_R_OPEN);
   });
 
   it("start overlay flow moves to ready and signals hide", () => {

@@ -2869,7 +2869,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "Soft #267 — ARKANOID v1 power-ups + cartoon ball faces (Preview)",
-      evidence_commits: ["55dafe3"],
+      evidence_commits: ["446e5cb"],
       checks: [
         {
           type: "file_contains",
@@ -2902,6 +2902,36 @@ export const FEATURE_CONTRACT_BASE = {
         {
           type: "file_exists",
           path: "public/arkanoid/ball-faces/face-08.png",
+        },
+      ],
+    },
+    {
+      id: "arkanoid-tricks-density-ball-visual",
+      month: "2026-12",
+      category: "student",
+      priority: "medium",
+      title: "Soft #268 — ARKANOID ~20% trick bricks + scaled ball visual (Preview)",
+      evidence_commits: ["bcabb4c"],
+      checks: [
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-trick-placement.ts",
+          snippet: "ARKANOID_TRICK_COUNT = 22",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.ts",
+          snippet: "ARKANOID_BALL_COLLISION_R",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/ball-visual.ts",
+          snippet: "computeBallVisualRadius",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/arkanoid/classic-draft-engine.test.ts",
+          snippet: "22 trick bricks (5/5/5/5/2)",
         },
       ],
     },
