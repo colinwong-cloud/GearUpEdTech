@@ -4831,6 +4831,43 @@
       ]
     },
     {
+      "id": "arkanoid-short-url-ark",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "ARKANOID — public short URL /ark (rewrite, address bar stays /ark)",
+      "evidence_commits": [
+        "2b1d9c3"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "vercel.json",
+          "snippet": "\"source\": \"/ark\""
+        },
+        {
+          "type": "file_contains",
+          "path": "vercel.json",
+          "snippet": "\"destination\": \"/ARKANOID\""
+        },
+        {
+          "type": "file_contains",
+          "path": "src/middleware.ts",
+          "snippet": "NextResponse.rewrite(url)"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/middleware.ts",
+          "snippet": "pathname === \"/ark\""
+        },
+        {
+          "type": "file_contains",
+          "path": "tests/smoke/arkanoid.spec.ts",
+          "snippet": "page.goto(\"/ark\")"
+        }
+      ]
+    },
+    {
       "id": "arkanoid-powerups-ball-faces",
       "month": "2026-12",
       "category": "student",
@@ -4934,8 +4971,23 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T15:08:26.246Z",
+  "generated_at": "2026-12-10T15:11:39.968Z",
   "commit_inventory": [
+    {
+      "sha": "34f789eb255644e5e8ceaf67072c59cbc144a5fa",
+      "date": "2026-12-10",
+      "summary": "chore: point /ark feature contract evidence at 2b1d9c3"
+    },
+    {
+      "sha": "2b1d9c35283c17eb515cab6325deac48a89dcb5c",
+      "date": "2026-12-10",
+      "summary": "feat(arkanoid): short public URL /ark rewrites to /ARKANOID"
+    },
+    {
+      "sha": "416d0aec9a4d8513b65f3146daeabeddd60a4b92",
+      "date": "2026-12-10",
+      "summary": "chore: refresh feature contract inventory"
+    },
     {
       "sha": "36bec35489baa6565f5d5bfecd757fa0b3d43d5e",
       "date": "2026-12-10",
@@ -8203,7 +8255,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 653,
-    "total_feature_rows": 105
+    "total_commits_since_start": 656,
+    "total_feature_rows": 106
   }
 }
