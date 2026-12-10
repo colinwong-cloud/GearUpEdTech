@@ -13,6 +13,9 @@ export const ARKANOID_LIVES_START = 3;
 /** Physics / collision radius — unchanged when visual draw radius scales (Soft #268). */
 export const ARKANOID_BALL_COLLISION_R = 6;
 
+/** Second ball from multi power-up moves at this fraction of the source ball speed (persists via speedFactor). */
+export const ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO = 0.2;
+
 export const ARKANOID_BRICK_LAYOUT = {
   top: 64,
   left: 16,
@@ -68,6 +71,8 @@ export interface ArkanoidBall {
   vy: number;
   stuck: boolean;
   faceIndex: number;
+  /** Per-ball speed tier (1 = normal); paddle cap scales with this so multiball tiers stay separated. */
+  speedFactor: number;
 }
 
 export interface ArkanoidClassicState {
@@ -102,6 +107,7 @@ function createBall(stuck: boolean, randomUnit: () => number): ArkanoidBall {
     vy: 0,
     stuck,
     faceIndex: pickRandomBallFaceIndex(randomUnit),
+    speedFactor: 1,
   };
 }
 
@@ -160,8 +166,9 @@ export function applyPowerUp(
       const twin = createBall(false, randomUnit);
       twin.x = source.x;
       twin.y = source.y;
-      twin.vx = -source.vx * 0.9 + 40;
-      twin.vy = source.vy;
+      twin.speedFactor = source.speedFactor * ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO;
+      twin.vx = source.vx * ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO;
+      twin.vy = source.vy * ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO;
       state.balls.push(twin);
       break;
     }
@@ -408,7 +415,9 @@ function stepBall(state: ArkanoidClassicState, b: ArkanoidBall, dt: number): Ark
   ) {
     const hit = (b.x - p.x) / (p.w / 2);
     const ang = hit * 1.05;
-    const spd = Math.min(460, Math.hypot(b.vx, b.vy) + 8);
+    const tierCap = 460 * b.speedFactor;
+    const tierAccel = 8 * b.speedFactor;
+    const spd = Math.min(tierCap, Math.hypot(b.vx, b.vy) + tierAccel);
     b.vx = spd * Math.sin(ang);
     b.vy = -Math.abs(spd * Math.cos(ang));
     b.y = p.y - p.h / 2 - b.r;
