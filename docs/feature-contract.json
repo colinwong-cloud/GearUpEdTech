@@ -4979,29 +4979,46 @@
           "snippet": "ARKANOID_BRICK_PROXIMITY_PX = 120"
         }
       ]
+    },
+    {
+      "id": "arkanoid-multiball-slow-second-ball",
+      "month": "2026-12",
+      "category": "student",
+      "priority": "medium",
+      "title": "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
+      "evidence_commits": [
+        "5231c81"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.ts",
+          "snippet": "ARKANOID_MULTIBALL_SPAWN_SPEED_RATIO = 0.2"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/arkanoid/classic-draft-engine.test.ts",
+          "snippet": "multi spawn makes second ball 5× slower"
+        }
+      ]
     }
   ],
-  "generated_at": "2026-12-10T15:42:02.696Z",
+  "generated_at": "2026-12-10T16:08:37.336Z",
   "commit_inventory": [
     {
-      "sha": "7b27d936f925c8d85d2b247f528781e023ccef70",
+      "sha": "4afa8559b17c127a2cc94230f837c97b1afe13a9",
       "date": "2026-12-10",
-      "summary": "chore: refresh feature contract inventory"
+      "summary": "chore: feature contract entry for multiball slow second ball"
     },
     {
-      "sha": "f2af9dae46e488e2e75cfe5f6ff1a4424e3437f1",
+      "sha": "5231c8122d5daca861cec1ef16729f004950f124",
       "date": "2026-12-10",
-      "summary": "chore: fix arkanoid /ark feature evidence commit after squash"
+      "summary": "feat(arkanoid): spawn multiball twin at one-fifth source speed"
     },
     {
-      "sha": "218c03737c2ec27271507680213820963b55d97f",
-      "date": "2026-12-10",
-      "summary": "chore: refresh feature contract for GearUp Ark display name"
-    },
-    {
-      "sha": "be16abd1be0fa5e5fe66c7a716d5aed70de63efb",
-      "date": "2026-12-10",
-      "summary": "feat(arkanoid): rename user-visible game title to GearUp Ark"
+      "sha": "354ad8cce254213fa3576c6e7c81abe60e035b25",
+      "date": "2026-12-11",
+      "summary": "feat(arkanoid): rename user-visible title to GearUp Ark (#269)"
     },
     {
       "sha": "249eb5ab559549044cdfed25b7d3df8f2303ea9b",
@@ -8240,7 +8257,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 651,
-    "total_feature_rows": 106
+    "total_commits_since_start": 650,
+    "total_feature_rows": 107
   }
 }
