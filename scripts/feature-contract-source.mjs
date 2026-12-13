@@ -196,8 +196,13 @@ export const FEATURE_CONTRACT_BASE = {
         },
         {
           type: "file_contains",
+          path: "src/lib/student-practice-ux.ts",
+          snippet: "choicesForPracticeStarProgressRow",
+        },
+        {
+          type: "file_contains",
           path: "src/components/student-quiz-experience.tsx",
-          snippet: "currentQuestionAnswerHint",
+          snippet: "choicesForPracticeStarProgressRow",
         },
       ],
     },

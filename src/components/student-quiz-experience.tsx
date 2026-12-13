@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Question } from "@/lib/types";
 import { OPTION_KEYS, OPTION_LABELS } from "@/lib/student-quiz-constants";
@@ -10,6 +10,7 @@ import {
   PRACTICE_NAV_NEXT_LABEL,
   PRACTICE_NAV_PREV_LABEL,
   buildQuestionProgressMarkers,
+  choicesForPracticeStarProgressRow,
   countSessionAnswers,
   type PracticeProgressMarkerVisual,
 } from "@/lib/student-practice-ux";
@@ -68,14 +69,23 @@ function StarProgressMarker({ visual }: { visual: PracticeProgressMarkerVisual }
   const isDot = visual === "unvisited-dot";
   const isGrey =
     visual === "skipped-grey-star" || visual === "current-skipped-grey-star";
+  const isAnswered =
+    visual === "answered-star" || visual === "current-answered-star";
   const showStar = !isDot;
 
   const glyph = showStar ? "⭐" : "○";
 
   return (
     <span
-      className={`relative inline-flex h-8 w-8 items-center justify-center text-xl leading-none transition-all duration-300 sm:h-10 sm:w-10 sm:text-3xl ${
-        isDot ? "text-slate-400" : isGrey ? "text-slate-400 grayscale opacity-80" : "drop-shadow-sm"
+      data-star-marker={visual}
+      className={`relative inline-flex h-8 w-8 items-center justify-center text-xl leading-none transition-[filter,opacity,color] duration-300 sm:h-10 sm:w-10 sm:text-3xl ${
+        isDot
+          ? "text-slate-400"
+          : isGrey
+            ? "text-slate-400 grayscale opacity-80"
+            : isAnswered
+              ? "drop-shadow-sm saturate-[1.35] contrast-[1.05]"
+              : "drop-shadow-sm"
       }`}
     >
       <span aria-hidden>{glyph}</span>
@@ -95,14 +105,12 @@ function StarProgress({
   visited,
   skipped,
   choicesByIndex,
-  currentQuestionAnswerHint,
 }: {
   currentIndex: number;
   total: number;
   visited: Record<number, boolean>;
   skipped: Record<number, boolean>;
   choicesByIndex: Record<number, string | undefined>;
-  currentQuestionAnswerHint?: string | null;
 }) {
   const safeTotal = Math.max(0, Math.trunc(total));
   const markers = buildQuestionProgressMarkers(
@@ -110,8 +118,7 @@ function StarProgress({
     currentIndex,
     visited,
     skipped,
-    choicesByIndex,
-    currentQuestionAnswerHint
+    choicesByIndex
   );
   const answered = countSessionAnswers(choicesByIndex, safeTotal);
 
@@ -218,7 +225,6 @@ export function StudentQuizExperience({
   submitNotice,
   onClearSubmitNotice,
   selectedMcqOption,
-  currentQuestionAnswerHint,
   onPrevQuestion,
   onNextQuestion,
   onFinishPractice,
@@ -251,8 +257,6 @@ export function StudentQuizExperience({
   submitNotice?: string | null;
   onClearSubmitNotice?: () => void;
   selectedMcqOption?: string | null;
-  /** MCQ label or short-answer text for the open question — keeps stars aligned with the selection border. */
-  currentQuestionAnswerHint?: string | null;
   onPrevQuestion: () => void;
   onNextQuestion: () => void;
   onFinishPractice: () => void;
@@ -263,6 +267,27 @@ export function StudentQuizExperience({
 }) {
   const img = hasImage(currentQuestion) ? getImageUrl(currentQuestion) : null;
   const e = ENCOURAGE[encouragementIndex % ENCOURAGE.length]!;
+  const [pressedMcq, setPressedMcq] = useState<{
+    index: number;
+    label: string;
+  } | null>(null);
+
+  const optimisticMcqLabel =
+    pressedMcq?.index === currentIndex ? pressedMcq.label : null;
+  const visibleMcqLabel = selectedMcqOption ?? optimisticMcqLabel;
+  const openQuestionAnswer = shortAnswer
+    ? textAnswer.trim() || null
+    : visibleMcqLabel;
+  const choicesForStarRow = choicesForPracticeStarProgressRow(
+    sessionChoicesByIndex,
+    currentIndex,
+    openQuestionAnswer
+  );
+
+  const handleMcqPress = (label: string) => {
+    setPressedMcq({ index: currentIndex, label });
+    onSelectOption(label);
+  };
 
   return (
     <div
@@ -297,8 +322,7 @@ export function StudentQuizExperience({
             total={totalQuestions}
             visited={practiceVisited}
             skipped={practiceSkipped}
-            choicesByIndex={sessionChoicesByIndex}
-            currentQuestionAnswerHint={currentQuestionAnswerHint}
+            choicesByIndex={choicesForStarRow}
           />
         </div>
 
@@ -374,9 +398,9 @@ export function StudentQuizExperience({
                         text={t}
                         optionStyle={st}
                         disabled={submitting}
-                        onPress={() => onSelectOption(label)}
+                        onPress={() => handleMcqPress(label)}
                         title={t}
-                        selected={selectedMcqOption === label}
+                        selected={visibleMcqLabel === label}
                       />
                     );
                   })}

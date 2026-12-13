@@ -91,20 +91,18 @@ export function mergePracticeSessionChoices(
   return { ...choicesByIndex };
 }
 
-function hasPracticeAnswerAtIndex(
+/** Align star row with open-question UI when the saved map lags the visible selection. */
+export function choicesForPracticeStarProgressRow(
   choicesByIndex: Record<number, string | undefined>,
-  questionIndex: number,
   currentIndex: number,
-  currentQuestionAnswerHint?: string | null
-): boolean {
-  if (
-    questionIndex === currentIndex &&
-    currentQuestionAnswerHint != null &&
-    String(currentQuestionAnswerHint).trim().length > 0
-  ) {
-    return true;
+  openQuestionAnswer: string | null | undefined
+): Record<number, string | undefined> {
+  if (questionHasSessionAnswer(choicesByIndex, currentIndex)) {
+    return choicesByIndex;
   }
-  return questionHasSessionAnswer(choicesByIndex, questionIndex);
+  const open = openQuestionAnswer != null ? String(openQuestionAnswer).trim() : "";
+  if (!open) return choicesByIndex;
+  return { ...choicesByIndex, [currentIndex]: open };
 }
 
 export function createInitialPracticeVisitState(): Record<number, boolean> {
@@ -148,8 +146,7 @@ export function buildQuestionProgressMarkers(
   currentIndex: number,
   visited: Record<number, boolean>,
   skipped: Record<number, boolean>,
-  choicesByIndex: Record<number, string | undefined>,
-  currentQuestionAnswerHint?: string | null
+  choicesByIndex: Record<number, string | undefined>
 ): PracticeProgressMarkerVisual[] {
   const markers: PracticeProgressMarkerVisual[] = [];
   const safeTotal = Math.max(0, Math.trunc(totalQuestions));
@@ -159,12 +156,7 @@ export function buildQuestionProgressMarkers(
   );
   for (let i = 0; i < safeTotal; i++) {
     const isCurrent = i === safeCurrent;
-    const hasAnswer = hasPracticeAnswerAtIndex(
-      choicesByIndex,
-      i,
-      safeCurrent,
-      currentQuestionAnswerHint
-    );
+    const hasAnswer = questionHasSessionAnswer(choicesByIndex, i);
     const isVisited = Boolean(visited[i]);
     const isSkipped = Boolean(skipped[i]) && !hasAnswer;
 

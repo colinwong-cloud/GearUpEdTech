@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildQuestionProgressMarkers,
+  choicesForPracticeStarProgressRow,
   clearPracticeSkippedForIndex,
   mergePracticeSessionChoices,
   onPracticeNavigateAway,
@@ -84,14 +85,15 @@ describe("student practice star progress (Soft #263)", () => {
     expect(markers[1]).toBe("current-skipped-grey-star");
   });
 
-  it("answered current question is yellow even when skipped flag still set", () => {
+  it("star row uses open question answer when saved map lags visible MCQ", () => {
+    const saved = { 0: "A", 1: "A", 2: "A", 3: "A", 4: "A", 5: "A", 6: "A", 7: "A" };
+    const forStars = choicesForPracticeStarProgressRow(saved, 8, "D");
     const markers = buildQuestionProgressMarkers(
       10,
       8,
       { 8: true },
       { 8: true },
-      { 0: "A", 1: "A", 2: "A", 3: "A", 4: "A", 5: "A", 6: "A", 7: "A" },
-      "D"
+      forStars
     );
     expect(markers[8]).toBe("current-answered-star");
   });
@@ -102,8 +104,7 @@ describe("student practice star progress (Soft #263)", () => {
       9,
       { 0: true, 1: true, 8: true, 9: true },
       { 8: true },
-      { 0: "A", 1: "B" },
-      null
+      { 0: "A", 1: "B" }
     );
     expect(markers[8]).toBe("skipped-grey-star");
     expect(markers[9]).toBe("current-unanswered-star");
@@ -128,8 +129,7 @@ describe("student practice star progress (Soft #263)", () => {
       9,
       visitPatch.visited,
       visitPatch.skipped,
-      merged,
-      null
+      merged
     );
     expect(markersOnLast[8]).toBe("answered-star");
   });

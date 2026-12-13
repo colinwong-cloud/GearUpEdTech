@@ -1967,18 +1967,27 @@ export default function QuizApp() {
   const syncChoiceForCurrentIndex = useCallback(
     (value: string) => {
       const trimmed = value.trim();
+      const idx = currentIndex;
       setSessionChoices((prev) => {
+        let next: Record<number, string>;
         if (!trimmed) {
-          if (!(currentIndex in prev)) return prev;
-          const next = { ...prev };
-          delete next[currentIndex];
-          return next;
+          if (!(idx in prev)) return prev;
+          next = { ...prev };
+          delete next[idx];
+        } else if (prev[idx] === trimmed) {
+          return prev;
+        } else {
+          next = { ...prev, [idx]: trimmed };
         }
-        if (prev[currentIndex] === trimmed) return prev;
-        return { ...prev, [currentIndex]: trimmed };
+        practiceSessionRef.current.sessionChoices = next;
+        return next;
       });
       if (trimmed) {
-        setPracticeSkipped((prev) => clearPracticeSkippedForIndex(prev, currentIndex));
+        setPracticeSkipped((prev) => {
+          const nextSkipped = clearPracticeSkippedForIndex(prev, idx);
+          practiceSessionRef.current.practiceSkipped = nextSkipped;
+          return nextSkipped;
+        });
       }
     },
     [currentIndex]
@@ -2649,13 +2658,12 @@ export default function QuizApp() {
   const shortAnswer = isShortAnswer(currentQuestion);
   const canSubmit =
     shortAnswer && textAnswer.trim().length > 0 && !submitting;
-  const mergedSessionChoices = mergeChoicesForCurrentQuestion(sessionChoices);
+  const mergedSessionChoices = mergeChoicesForCurrentQuestion(
+    practiceSessionRef.current.sessionChoices
+  );
   const selectedMcqOption = shortAnswer
     ? null
     : mergedSessionChoices[currentIndex] ?? null;
-  const currentQuestionAnswerHint = shortAnswer
-    ? textAnswer.trim() || null
-    : selectedMcqOption;
 
   return (
     <div
@@ -2702,7 +2710,6 @@ export default function QuizApp() {
           submitNotice={quizSubmitNotice}
           onClearSubmitNotice={() => setQuizSubmitNotice(null)}
           selectedMcqOption={selectedMcqOption}
-          currentQuestionAnswerHint={currentQuestionAnswerHint}
           onPrevQuestion={handlePrevQuestion}
           onNextQuestion={handleNextQuestion}
           onFinishPractice={() => void handleFinishPractice()}
