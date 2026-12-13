@@ -324,8 +324,13 @@
         },
         {
           "type": "file_contains",
+          "path": "src/lib/student-practice-ux.ts",
+          "snippet": "choicesForPracticeStarProgressRow"
+        },
+        {
+          "type": "file_contains",
           "path": "src/components/student-quiz-experience.tsx",
-          "snippet": "currentQuestionAnswerHint"
+          "snippet": "choicesForPracticeStarProgressRow"
         }
       ]
     },
@@ -5018,8 +5023,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-13T17:22:16.377Z",
+  "generated_at": "2026-12-13T17:30:04.753Z",
   "commit_inventory": [
+    {
+      "sha": "3b67c3b65f0c5bb47ebdd9a2359560e0626e08a1",
+      "date": "2026-12-13",
+      "summary": "fix(practice): align star row with visible MCQ selection"
+    },
+    {
+      "sha": "af8ba2731b974ff9f7cce3ff73349123bfb34efd",
+      "date": "2026-12-13",
+      "summary": "chore: align arkanoid feature evidence with squash merge on main"
+    },
     {
       "sha": "42a27d8f6f330f51f03778524406762936782969",
       "date": "2026-12-13",
@@ -8277,7 +8292,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 651,
+    "total_commits_since_start": 653,
     "total_feature_rows": 107
   }
 }
