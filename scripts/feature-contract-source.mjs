@@ -3026,7 +3026,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
-      evidence_commits: ["5231c81"],
+      evidence_commits: ["06da00f"],
       checks: [
         {
           type: "file_contains",

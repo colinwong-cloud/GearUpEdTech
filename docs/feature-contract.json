@@ -5002,7 +5002,7 @@
       "priority": "medium",
       "title": "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
       "evidence_commits": [
-        "5231c81"
+        "06da00f"
       ],
       "checks": [
         {
@@ -5018,8 +5018,13 @@
       ]
     }
   ],
-  "generated_at": "2026-12-13T17:20:47.901Z",
+  "generated_at": "2026-12-13T17:22:16.377Z",
   "commit_inventory": [
+    {
+      "sha": "42a27d8f6f330f51f03778524406762936782969",
+      "date": "2026-12-13",
+      "summary": "chore: refresh feature contract inventory for practice star fix"
+    },
     {
       "sha": "a8e729c551675d6d24599e010768860df45b2a55",
       "date": "2026-12-13",
@@ -8272,7 +8277,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 650,
+    "total_commits_since_start": 651,
     "total_feature_rows": 107
   }
 }
