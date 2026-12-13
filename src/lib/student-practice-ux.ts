@@ -77,6 +77,34 @@ export function questionHasSessionAnswer(
   return v != null && String(v).trim().length > 0;
 }
 
+/** Merge in-progress short-answer text; always shallow-copy choices for React state updates. */
+export function mergePracticeSessionChoices(
+  choicesByIndex: Record<number, string>,
+  currentIndex: number,
+  isShortAnswerQuestion: boolean,
+  textAnswer: string
+): Record<number, string> {
+  if (isShortAnswerQuestion) {
+    const trimmed = textAnswer.trim();
+    if (trimmed) return { ...choicesByIndex, [currentIndex]: trimmed };
+  }
+  return { ...choicesByIndex };
+}
+
+/** Align star row with open-question UI when the saved map lags the visible selection. */
+export function choicesForPracticeStarProgressRow(
+  choicesByIndex: Record<number, string | undefined>,
+  currentIndex: number,
+  openQuestionAnswer: string | null | undefined
+): Record<number, string | undefined> {
+  if (questionHasSessionAnswer(choicesByIndex, currentIndex)) {
+    return choicesByIndex;
+  }
+  const open = openQuestionAnswer != null ? String(openQuestionAnswer).trim() : "";
+  if (!open) return choicesByIndex;
+  return { ...choicesByIndex, [currentIndex]: open };
+}
+
 export function createInitialPracticeVisitState(): Record<number, boolean> {
   return { 0: true };
 }

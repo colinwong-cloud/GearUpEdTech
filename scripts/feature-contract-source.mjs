@@ -142,7 +142,7 @@ export const FEATURE_CONTRACT_BASE = {
         {
           type: "file_contains",
           path: "src/components/student-quiz-experience.tsx",
-          snippet: "STAR_PROGRESS_POLICY_VERSION = \"quiz-star-per-question-v3\"",
+          snippet: "STAR_PROGRESS_POLICY_VERSION = \"quiz-star-per-question-v4\"",
         },
         {
           type: "file_contains",
@@ -183,6 +183,26 @@ export const FEATURE_CONTRACT_BASE = {
           type: "file_contains",
           path: "src/lib/student-practice-ux.ts",
           snippet: "buildQuestionProgressMarkers",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/student-practice-ux.ts",
+          snippet: "mergePracticeSessionChoices",
+        },
+        {
+          type: "file_contains",
+          path: "src/app/page.tsx",
+          snippet: "practiceSessionRef",
+        },
+        {
+          type: "file_contains",
+          path: "src/lib/student-practice-ux.ts",
+          snippet: "choicesForPracticeStarProgressRow",
+        },
+        {
+          type: "file_contains",
+          path: "src/components/student-quiz-experience.tsx",
+          snippet: "choicesForPracticeStarProgressRow",
         },
       ],
     },
@@ -3011,7 +3031,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
-      evidence_commits: ["5231c81"],
+      evidence_commits: ["06da00f"],
       checks: [
         {
           type: "file_contains",

@@ -69,6 +69,7 @@ import {
   canUsePracticePrev,
   clearPracticeSkippedForIndex,
   createInitialPracticeVisitState,
+  mergePracticeSessionChoices,
   onPracticeNavigateAway,
   practiceFinishEnabled,
   showPracticeFinishButton,
@@ -880,6 +881,11 @@ export default function QuizApp() {
   const [practiceSkipped, setPracticeSkipped] = useState<Record<number, boolean>>(
     {}
   );
+  const practiceSessionRef = useRef({
+    sessionChoices: {} as Record<number, string>,
+    practiceVisited: createInitialPracticeVisitState(),
+    practiceSkipped: {} as Record<number, boolean>,
+  });
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1659,6 +1665,11 @@ export default function QuizApp() {
     setSessionChoices({});
     setPracticeVisited(createInitialPracticeVisitState());
     setPracticeSkipped({});
+    practiceSessionRef.current = {
+      sessionChoices: {},
+      practiceVisited: createInitialPracticeVisitState(),
+      practiceSkipped: {},
+    };
     startTimeRef.current = Date.now();
     setShowSpeedReminder(false);
     speedReminderShownRef.current = false;
@@ -1761,12 +1772,19 @@ export default function QuizApp() {
     choices: Record<number, string>
   ): Record<number, string> => {
     const currentQuestion = questions[currentIndex];
-    if (currentQuestion && isShortAnswer(currentQuestion)) {
-      const trimmed = textAnswer.trim();
-      if (trimmed) return { ...choices, [currentIndex]: trimmed };
-    }
-    return choices;
+    return mergePracticeSessionChoices(
+      choices,
+      currentIndex,
+      Boolean(currentQuestion && isShortAnswer(currentQuestion)),
+      textAnswer
+    );
   };
+
+  useEffect(() => {
+    practiceSessionRef.current.sessionChoices = sessionChoices;
+    practiceSessionRef.current.practiceVisited = practiceVisited;
+    practiceSessionRef.current.practiceSkipped = practiceSkipped;
+  }, [sessionChoices, practiceVisited, practiceSkipped]);
 
   const buildAnswerRecordsFromChoices = (
     choices: Record<number, string>
@@ -1949,18 +1967,27 @@ export default function QuizApp() {
   const syncChoiceForCurrentIndex = useCallback(
     (value: string) => {
       const trimmed = value.trim();
+      const idx = currentIndex;
       setSessionChoices((prev) => {
+        let next: Record<number, string>;
         if (!trimmed) {
-          if (!(currentIndex in prev)) return prev;
-          const next = { ...prev };
-          delete next[currentIndex];
-          return next;
+          if (!(idx in prev)) return prev;
+          next = { ...prev };
+          delete next[idx];
+        } else if (prev[idx] === trimmed) {
+          return prev;
+        } else {
+          next = { ...prev, [idx]: trimmed };
         }
-        if (prev[currentIndex] === trimmed) return prev;
-        return { ...prev, [currentIndex]: trimmed };
+        practiceSessionRef.current.sessionChoices = next;
+        return next;
       });
       if (trimmed) {
-        setPracticeSkipped((prev) => clearPracticeSkippedForIndex(prev, currentIndex));
+        setPracticeSkipped((prev) => {
+          const nextSkipped = clearPracticeSkippedForIndex(prev, idx);
+          practiceSessionRef.current.practiceSkipped = nextSkipped;
+          return nextSkipped;
+        });
       }
     },
     [currentIndex]
@@ -1978,21 +2005,41 @@ export default function QuizApp() {
   const handleSelectMcqOption = (label: string) => {
     if (submitting) return;
     if (getQuizSoundEnabled()) playClickSound();
-    setSessionChoices((prev) => ({ ...prev, [currentIndex]: label }));
-    setPracticeSkipped((prev) => clearPracticeSkippedForIndex(prev, currentIndex));
+    const idx = currentIndex;
+    const nextChoices = {
+      ...practiceSessionRef.current.sessionChoices,
+      [idx]: label,
+    };
+    const nextSkipped = clearPracticeSkippedForIndex(
+      practiceSessionRef.current.practiceSkipped,
+      idx
+    );
+    practiceSessionRef.current.sessionChoices = nextChoices;
+    practiceSessionRef.current.practiceSkipped = nextSkipped;
+    setSessionChoices(nextChoices);
+    setPracticeSkipped(nextSkipped);
     noteAnswerSpeedIfNeeded();
   };
 
   const navigateToQuestionIndex = (nextIndex: number) => {
     if (submitting || nextIndex < 0 || nextIndex >= questions.length) return;
-    const merged = mergeChoicesForCurrentQuestion(sessionChoices);
+    const currentQuestion = questions[currentIndex];
+    const merged = mergePracticeSessionChoices(
+      practiceSessionRef.current.sessionChoices,
+      currentIndex,
+      Boolean(currentQuestion && isShortAnswer(currentQuestion)),
+      textAnswer
+    );
     const visitPatch = onPracticeNavigateAway(
       currentIndex,
       nextIndex,
       merged,
-      practiceVisited,
-      practiceSkipped
+      practiceSessionRef.current.practiceVisited,
+      practiceSessionRef.current.practiceSkipped
     );
+    practiceSessionRef.current.sessionChoices = merged;
+    practiceSessionRef.current.practiceVisited = visitPatch.visited;
+    practiceSessionRef.current.practiceSkipped = visitPatch.skipped;
     setPracticeVisited(visitPatch.visited);
     setPracticeSkipped(visitPatch.skipped);
     setSessionChoices(merged);
@@ -2013,7 +2060,14 @@ export default function QuizApp() {
   };
 
   const handleFinishPractice = async () => {
-    const merged = mergeChoicesForCurrentQuestion(sessionChoices);
+    const currentQuestion = questions[currentIndex];
+    const merged = mergePracticeSessionChoices(
+      practiceSessionRef.current.sessionChoices,
+      currentIndex,
+      Boolean(currentQuestion && isShortAnswer(currentQuestion)),
+      textAnswer
+    );
+    practiceSessionRef.current.sessionChoices = merged;
     setSessionChoices(merged);
     await persistAllAnswersAndFinish(merged);
   };
@@ -2146,6 +2200,11 @@ export default function QuizApp() {
     setSessionChoices({});
     setPracticeVisited(createInitialPracticeVisitState());
     setPracticeSkipped({});
+    practiceSessionRef.current = {
+      sessionChoices: {},
+      practiceVisited: createInitialPracticeVisitState(),
+      practiceSkipped: {},
+    };
     setSessionPracticeSummary(null);
     priorPracticeSessionsRef.current = [];
     priorHistoryKnownRef.current = false;
@@ -2162,6 +2221,11 @@ export default function QuizApp() {
     setSessionChoices({});
     setPracticeVisited(createInitialPracticeVisitState());
     setPracticeSkipped({});
+    practiceSessionRef.current = {
+      sessionChoices: {},
+      practiceVisited: createInitialPracticeVisitState(),
+      practiceSkipped: {},
+    };
     setSessionPracticeSummary(null);
     priorPracticeSessionsRef.current = [];
     priorHistoryKnownRef.current = false;
@@ -2185,6 +2249,11 @@ export default function QuizApp() {
     setSessionChoices({});
     setPracticeVisited(createInitialPracticeVisitState());
     setPracticeSkipped({});
+    practiceSessionRef.current = {
+      sessionChoices: {},
+      practiceVisited: createInitialPracticeVisitState(),
+      practiceSkipped: {},
+    };
     setSessionPracticeSummary(null);
     priorPracticeSessionsRef.current = [];
     priorHistoryKnownRef.current = false;
@@ -2589,7 +2658,9 @@ export default function QuizApp() {
   const shortAnswer = isShortAnswer(currentQuestion);
   const canSubmit =
     shortAnswer && textAnswer.trim().length > 0 && !submitting;
-  const mergedSessionChoices = mergeChoicesForCurrentQuestion(sessionChoices);
+  const mergedSessionChoices = mergeChoicesForCurrentQuestion(
+    practiceSessionRef.current.sessionChoices
+  );
   const selectedMcqOption = shortAnswer
     ? null
     : mergedSessionChoices[currentIndex] ?? null;

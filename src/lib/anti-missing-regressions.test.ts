@@ -339,7 +339,7 @@ describe("anti-missing regression guards", () => {
   it("keeps quiz star progress per-question markers (Soft #263)", () => {
     const quizUiSource = readSource("src/components/student-quiz-experience.tsx");
     expect(quizUiSource).toContain(
-      'STAR_PROGRESS_POLICY_VERSION = "quiz-star-per-question-v3"'
+      'STAR_PROGRESS_POLICY_VERSION = "quiz-star-per-question-v4"'
     );
     expect(quizUiSource).toContain("STAR_PROGRESS_COLUMNS = 10");
     expect(quizUiSource).toContain("[anti-missing][quiz][star-progress]");

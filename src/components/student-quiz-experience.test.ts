@@ -18,12 +18,15 @@ describe("StudentQuizExperience (Soft #260)", () => {
   });
 
   it("highlights selected MCQ with bold primary border", () => {
-    expect(source).toContain("selected={selectedMcqOption === label}");
+    expect(source).toContain("selected={visibleMcqLabel === label}");
     expect(source).toContain("border-indigo-600");
   });
 
   it("uses per-question star progress (Soft #263)", () => {
-    expect(source).toContain("quiz-star-per-question-v3");
+    expect(source).toContain("quiz-star-per-question-v4");
+    expect(source).toContain("choicesForPracticeStarProgressRow");
+    expect(source).toContain("pressedMcq");
+    expect(source).toContain("data-star-marker");
     expect(source).toContain("buildQuestionProgressMarkers");
     expect(source).toContain("data-star-progress-interactive=\"false\"");
     expect(source).toContain("practiceVisited: Record<number, boolean>");

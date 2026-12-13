@@ -3,7 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildQuestionProgressMarkers,
+  choicesForPracticeStarProgressRow,
   clearPracticeSkippedForIndex,
+  mergePracticeSessionChoices,
   onPracticeNavigateAway,
 } from "./student-practice-ux";
 
@@ -81,6 +83,55 @@ describe("student practice star progress (Soft #263)", () => {
       {}
     );
     expect(markers[1]).toBe("current-skipped-grey-star");
+  });
+
+  it("star row uses open question answer when saved map lags visible MCQ", () => {
+    const saved = { 0: "A", 1: "A", 2: "A", 3: "A", 4: "A", 5: "A", 6: "A", 7: "A" };
+    const forStars = choicesForPracticeStarProgressRow(saved, 8, "D");
+    const markers = buildQuestionProgressMarkers(
+      10,
+      8,
+      { 8: true },
+      { 8: true },
+      forStars
+    );
+    expect(markers[8]).toBe("current-answered-star");
+  });
+
+  it("visited unanswered (no choice) stays grey", () => {
+    const markers = buildQuestionProgressMarkers(
+      10,
+      9,
+      { 0: true, 1: true, 8: true, 9: true },
+      { 8: true },
+      { 0: "A", 1: "B" }
+    );
+    expect(markers[8]).toBe("skipped-grey-star");
+    expect(markers[9]).toBe("current-unanswered-star");
+  });
+
+  it("navigation uses merged choices so a just-selected MCQ is not marked skipped", () => {
+    const answeredFirstEight = Object.fromEntries(
+      Array.from({ length: 8 }, (_, i) => [i, "A"])
+    ) as Record<number, string>;
+    const withQ9 = { ...answeredFirstEight, 8: "D" };
+    const merged = mergePracticeSessionChoices(withQ9, 8, false, "");
+    const visitPatch = onPracticeNavigateAway(
+      8,
+      9,
+      merged,
+      { 0: true, 8: true },
+      { 8: true }
+    );
+    expect(visitPatch.skipped[8]).toBeUndefined();
+    const markersOnLast = buildQuestionProgressMarkers(
+      10,
+      9,
+      visitPatch.visited,
+      visitPatch.skipped,
+      merged
+    );
+    expect(markersOnLast[8]).toBe("answered-star");
   });
 
   it("answering a previously skipped question turns marker yellow", () => {

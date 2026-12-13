@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Question } from "@/lib/types";
 import { OPTION_KEYS, OPTION_LABELS } from "@/lib/student-quiz-constants";
@@ -10,6 +10,7 @@ import {
   PRACTICE_NAV_NEXT_LABEL,
   PRACTICE_NAV_PREV_LABEL,
   buildQuestionProgressMarkers,
+  choicesForPracticeStarProgressRow,
   countSessionAnswers,
   type PracticeProgressMarkerVisual,
 } from "@/lib/student-practice-ux";
@@ -29,7 +30,7 @@ const ENCOURAGE = [
 ] as const;
 
 const SOUND_KEY = "gearup-quiz-sound-enabled";
-const STAR_PROGRESS_POLICY_VERSION = "quiz-star-per-question-v3";
+const STAR_PROGRESS_POLICY_VERSION = "quiz-star-per-question-v4";
 const STAR_PROGRESS_COLUMNS = 10;
 
 function logAntiMissingStarProgress(event: string, payload: Record<string, unknown>) {
@@ -68,14 +69,23 @@ function StarProgressMarker({ visual }: { visual: PracticeProgressMarkerVisual }
   const isDot = visual === "unvisited-dot";
   const isGrey =
     visual === "skipped-grey-star" || visual === "current-skipped-grey-star";
+  const isAnswered =
+    visual === "answered-star" || visual === "current-answered-star";
   const showStar = !isDot;
 
   const glyph = showStar ? "⭐" : "○";
 
   return (
     <span
-      className={`relative inline-flex h-8 w-8 items-center justify-center text-xl leading-none transition-all duration-300 sm:h-10 sm:w-10 sm:text-3xl ${
-        isDot ? "text-slate-400" : isGrey ? "text-slate-400 grayscale opacity-80" : "drop-shadow-sm"
+      data-star-marker={visual}
+      className={`relative inline-flex h-8 w-8 items-center justify-center text-xl leading-none transition-[filter,opacity,color] duration-300 sm:h-10 sm:w-10 sm:text-3xl ${
+        isDot
+          ? "text-slate-400"
+          : isGrey
+            ? "text-slate-400 grayscale opacity-80"
+            : isAnswered
+              ? "drop-shadow-sm saturate-[1.35] contrast-[1.05]"
+              : "drop-shadow-sm"
       }`}
     >
       <span aria-hidden>{glyph}</span>
@@ -257,6 +267,27 @@ export function StudentQuizExperience({
 }) {
   const img = hasImage(currentQuestion) ? getImageUrl(currentQuestion) : null;
   const e = ENCOURAGE[encouragementIndex % ENCOURAGE.length]!;
+  const [pressedMcq, setPressedMcq] = useState<{
+    index: number;
+    label: string;
+  } | null>(null);
+
+  const optimisticMcqLabel =
+    pressedMcq?.index === currentIndex ? pressedMcq.label : null;
+  const visibleMcqLabel = selectedMcqOption ?? optimisticMcqLabel;
+  const openQuestionAnswer = shortAnswer
+    ? textAnswer.trim() || null
+    : visibleMcqLabel;
+  const choicesForStarRow = choicesForPracticeStarProgressRow(
+    sessionChoicesByIndex,
+    currentIndex,
+    openQuestionAnswer
+  );
+
+  const handleMcqPress = (label: string) => {
+    setPressedMcq({ index: currentIndex, label });
+    onSelectOption(label);
+  };
 
   return (
     <div
@@ -291,7 +322,7 @@ export function StudentQuizExperience({
             total={totalQuestions}
             visited={practiceVisited}
             skipped={practiceSkipped}
-            choicesByIndex={sessionChoicesByIndex}
+            choicesByIndex={choicesForStarRow}
           />
         </div>
 
@@ -367,9 +398,9 @@ export function StudentQuizExperience({
                         text={t}
                         optionStyle={st}
                         disabled={submitting}
-                        onPress={() => onSelectOption(label)}
+                        onPress={() => handleMcqPress(label)}
                         title={t}
-                        selected={selectedMcqOption === label}
+                        selected={visibleMcqLabel === label}
                       />
                     );
                   })}
