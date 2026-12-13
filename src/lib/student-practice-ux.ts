@@ -77,6 +77,36 @@ export function questionHasSessionAnswer(
   return v != null && String(v).trim().length > 0;
 }
 
+/** Merge in-progress short-answer text; always shallow-copy choices for React state updates. */
+export function mergePracticeSessionChoices(
+  choicesByIndex: Record<number, string>,
+  currentIndex: number,
+  isShortAnswerQuestion: boolean,
+  textAnswer: string
+): Record<number, string> {
+  if (isShortAnswerQuestion) {
+    const trimmed = textAnswer.trim();
+    if (trimmed) return { ...choicesByIndex, [currentIndex]: trimmed };
+  }
+  return { ...choicesByIndex };
+}
+
+function hasPracticeAnswerAtIndex(
+  choicesByIndex: Record<number, string | undefined>,
+  questionIndex: number,
+  currentIndex: number,
+  currentQuestionAnswerHint?: string | null
+): boolean {
+  if (
+    questionIndex === currentIndex &&
+    currentQuestionAnswerHint != null &&
+    String(currentQuestionAnswerHint).trim().length > 0
+  ) {
+    return true;
+  }
+  return questionHasSessionAnswer(choicesByIndex, questionIndex);
+}
+
 export function createInitialPracticeVisitState(): Record<number, boolean> {
   return { 0: true };
 }
@@ -118,7 +148,8 @@ export function buildQuestionProgressMarkers(
   currentIndex: number,
   visited: Record<number, boolean>,
   skipped: Record<number, boolean>,
-  choicesByIndex: Record<number, string | undefined>
+  choicesByIndex: Record<number, string | undefined>,
+  currentQuestionAnswerHint?: string | null
 ): PracticeProgressMarkerVisual[] {
   const markers: PracticeProgressMarkerVisual[] = [];
   const safeTotal = Math.max(0, Math.trunc(totalQuestions));
@@ -128,7 +159,12 @@ export function buildQuestionProgressMarkers(
   );
   for (let i = 0; i < safeTotal; i++) {
     const isCurrent = i === safeCurrent;
-    const hasAnswer = questionHasSessionAnswer(choicesByIndex, i);
+    const hasAnswer = hasPracticeAnswerAtIndex(
+      choicesByIndex,
+      i,
+      safeCurrent,
+      currentQuestionAnswerHint
+    );
     const isVisited = Boolean(visited[i]);
     const isSkipped = Boolean(skipped[i]) && !hasAnswer;
 

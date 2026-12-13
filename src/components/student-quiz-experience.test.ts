@@ -23,7 +23,8 @@ describe("StudentQuizExperience (Soft #260)", () => {
   });
 
   it("uses per-question star progress (Soft #263)", () => {
-    expect(source).toContain("quiz-star-per-question-v3");
+    expect(source).toContain("quiz-star-per-question-v4");
+    expect(source).toContain("currentQuestionAnswerHint");
     expect(source).toContain("buildQuestionProgressMarkers");
     expect(source).toContain("data-star-progress-interactive=\"false\"");
     expect(source).toContain("practiceVisited: Record<number, boolean>");

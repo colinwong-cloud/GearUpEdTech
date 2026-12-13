@@ -29,7 +29,7 @@ const ENCOURAGE = [
 ] as const;
 
 const SOUND_KEY = "gearup-quiz-sound-enabled";
-const STAR_PROGRESS_POLICY_VERSION = "quiz-star-per-question-v3";
+const STAR_PROGRESS_POLICY_VERSION = "quiz-star-per-question-v4";
 const STAR_PROGRESS_COLUMNS = 10;
 
 function logAntiMissingStarProgress(event: string, payload: Record<string, unknown>) {
@@ -95,12 +95,14 @@ function StarProgress({
   visited,
   skipped,
   choicesByIndex,
+  currentQuestionAnswerHint,
 }: {
   currentIndex: number;
   total: number;
   visited: Record<number, boolean>;
   skipped: Record<number, boolean>;
   choicesByIndex: Record<number, string | undefined>;
+  currentQuestionAnswerHint?: string | null;
 }) {
   const safeTotal = Math.max(0, Math.trunc(total));
   const markers = buildQuestionProgressMarkers(
@@ -108,7 +110,8 @@ function StarProgress({
     currentIndex,
     visited,
     skipped,
-    choicesByIndex
+    choicesByIndex,
+    currentQuestionAnswerHint
   );
   const answered = countSessionAnswers(choicesByIndex, safeTotal);
 
@@ -215,6 +218,7 @@ export function StudentQuizExperience({
   submitNotice,
   onClearSubmitNotice,
   selectedMcqOption,
+  currentQuestionAnswerHint,
   onPrevQuestion,
   onNextQuestion,
   onFinishPractice,
@@ -247,6 +251,8 @@ export function StudentQuizExperience({
   submitNotice?: string | null;
   onClearSubmitNotice?: () => void;
   selectedMcqOption?: string | null;
+  /** MCQ label or short-answer text for the open question — keeps stars aligned with the selection border. */
+  currentQuestionAnswerHint?: string | null;
   onPrevQuestion: () => void;
   onNextQuestion: () => void;
   onFinishPractice: () => void;
@@ -292,6 +298,7 @@ export function StudentQuizExperience({
             visited={practiceVisited}
             skipped={practiceSkipped}
             choicesByIndex={sessionChoicesByIndex}
+            currentQuestionAnswerHint={currentQuestionAnswerHint}
           />
         </div>
 
