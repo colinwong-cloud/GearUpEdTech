@@ -1527,7 +1527,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "payment",
       priority: "payment-critical",
       title: "Admin complimentary parent paid status grant under payment enquiry",
-      evidence_commits: [],
+      evidence_commits: ["e250b93", "be54d41"],
       checks: [
         { type: "file_contains", path: "src/app/admin/page.tsx", snippet: "付款狀態更新" },
         { type: "file_contains", path: "src/app/api/admin/console/route.ts", snippet: "payment_status_grant_paid" },
@@ -3030,7 +3030,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
-      evidence_commits: ["5231c81"],
+      evidence_commits: ["06da00f"],
       checks: [
         {
           type: "file_contains",

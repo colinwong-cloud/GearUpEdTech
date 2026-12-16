@@ -2258,7 +2258,10 @@
       "category": "payment",
       "priority": "payment-critical",
       "title": "Admin complimentary parent paid status grant under payment enquiry",
-      "evidence_commits": [],
+      "evidence_commits": [
+        "e250b93",
+        "be54d41"
+      ],
       "checks": [
         {
           "type": "file_contains",
@@ -5020,7 +5023,7 @@
       "priority": "medium",
       "title": "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
       "evidence_commits": [
-        "5231c81"
+        "06da00f"
       ],
       "checks": [
         {
@@ -5036,8 +5039,13 @@
       ]
     }
   ],
-  "generated_at": "2026-12-16T12:16:09.466Z",
+  "generated_at": "2026-12-16T12:18:30.852Z",
   "commit_inventory": [
+    {
+      "sha": "be54d4141ed448edc99a7da8b28bc03723b148bf",
+      "date": "2026-12-16",
+      "summary": "chore: refresh feature-contract for admin parent paid grant"
+    },
     {
       "sha": "e32d67c143ea0bffc9280be06da24e78ee2e2212",
       "date": "2026-12-16",
@@ -8295,7 +8303,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 651,
+    "total_commits_since_start": 652,
     "total_feature_rows": 108
   }
 }
