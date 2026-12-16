@@ -2248,6 +2248,11 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
       ? isShorteningParentPaidUntil(result.parent.paid_until, grantPaidUntilPreview)
       : false;
 
+  const grantRecurringStatus = String(result?.recurring?.recurring_status ?? "").toLowerCase();
+  const grantRecurringActive =
+    grantRecurringStatus === "active" || grantRecurringStatus === "paused";
+  const grantNextChargeAt = result?.recurring?.next_charge_at ?? null;
+
   const handlePrepareGrant = () => {
     if (!result?.parent?.mobile_number) return;
     setActionMsg("");
@@ -2650,6 +2655,15 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
                   新結束日：<span className="font-semibold">{grantEndDate}</span>（HKT 當日 23:59:59 止）
                 </p>
               </div>
+              {grantRecurringActive && grantNextChargeAt && (
+                <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-lg p-3">
+                  此家長有生效中的自動續費。下次扣款時間：
+                  <span className="font-semibold ml-1">
+                    {formatDateTimeDisplay(grantNextChargeAt)}
+                  </span>
+                  。若 MIT 扣款成功，系統可能會覆寫你剛設定的付款到期日（僅顯示，不會在此變更續費設定）。
+                </p>
+              )}
               {grantWouldShorten && (
                 <div className="space-y-2">
                   <p className="text-sm text-amber-800 font-semibold">

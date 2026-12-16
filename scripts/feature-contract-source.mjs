@@ -1527,9 +1527,14 @@ export const FEATURE_CONTRACT_BASE = {
       category: "payment",
       priority: "payment-critical",
       title: "Admin complimentary parent paid status grant under payment enquiry",
-      evidence_commits: ["e250b93", "be54d41"],
+      evidence_commits: ["e250b93"],
       checks: [
         { type: "file_contains", path: "src/app/admin/page.tsx", snippet: "付款狀態更新" },
+        {
+          type: "file_contains",
+          path: "src/app/admin/page.tsx",
+          snippet: "若 MIT 扣款成功，系統可能會覆寫你剛設定的付款到期日",
+        },
         { type: "file_contains", path: "src/app/api/admin/console/route.ts", snippet: "payment_status_grant_paid" },
         { type: "file_exists", path: "src/lib/admin-parent-paid-grant.test.ts" },
         { type: "file_exists", path: "supabase_admin_payment_grant_paid_status.sql" },
