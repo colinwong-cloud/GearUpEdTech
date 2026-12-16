@@ -32,11 +32,12 @@ const checks = [
       "next_triggered_by: \"merchant\"",
       "merchant_trigger_reason: \"scheduled\"",
       "buildMitHppRedirectProps",
+      "buildOneoffHppRedirectProps",
     ],
   },
   {
     path: "src/app/page.tsx",
-    snippets: ["buildMitHppRedirectProps", "payment_consent"],
+    snippets: ["buildMitHppRedirectProps", "buildOneoffHppRedirectProps", "payment_consent"],
   },
   {
     path: "src/app/api/payment/webhook/route.ts",
@@ -53,7 +54,7 @@ const checks = [
   },
   {
     path: "src/app/payment-callback/page.tsx",
-    snippets: ["recurring_linkage_ready", "尚未捕捉到自動續費授權"],
+    snippets: ["recurring_linkage_ready", "尚未捕捉到自動續費授權", "expects_recurring_mit === false"],
   },
   {
     path: "src/app/api/cron-recurring-payments/route.ts",
@@ -91,7 +92,7 @@ const checks = [
   },
   {
     path: "src/lib/server/payment-finalize.ts",
-    snippets: ["verifyAndFinalizeParentPayment", "finalizePaymentByIntent"],
+    snippets: ["verifyAndFinalizeParentPayment", "finalizePaymentByIntent", "orderExpectsRecurringMit"],
   },
   {
     path: "vercel.json",
@@ -112,6 +113,7 @@ requireFile("src/lib/airwallex-checkout-methods.test.ts");
 requireFile("src/lib/admin-paid-summary.test.ts");
 requireFile("src/lib/admin-parent-paid-grant.test.ts");
 requireFile("src/lib/airwallex-hpp-mit.test.ts");
+requireFile("src/lib/parent-hk-wallet-oneoff.test.ts");
 requireFile("src/lib/server/payment-finalize-consent.test.ts");
 requireFile("src/lib/server/recurring-mit-confirm.test.ts");
 requireFile("src/lib/server/recurring-mit-cron.test.ts");

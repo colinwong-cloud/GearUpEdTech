@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { pickBestPaymentConsentForMit } from "./payment-finalize";
+import { orderExpectsRecurringMit, pickBestPaymentConsentForMit } from "./payment-finalize";
+
+describe("orderExpectsRecurringMit", () => {
+  it("treats explicit one-off orders as non-MIT", () => {
+    expect(orderExpectsRecurringMit({ is_recurring_payment: false })).toBe(false);
+  });
+
+  it("defaults legacy orders to MIT finalize", () => {
+    expect(orderExpectsRecurringMit({})).toBe(true);
+    expect(orderExpectsRecurringMit({ is_recurring_payment: true })).toBe(true);
+    expect(orderExpectsRecurringMit({ is_recurring_payment: null })).toBe(true);
+  });
+});
 
 describe("pickBestPaymentConsentForMit", () => {
   it("prefers VERIFIED consent matching the payment intent", () => {

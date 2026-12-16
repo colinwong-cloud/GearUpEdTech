@@ -97,6 +97,38 @@ export function buildMitPaymentConsentOptions(
   return paymentConsent;
 }
 
+export function buildOneoffHppRedirectProps(input: {
+  intentId: string;
+  clientSecret: string;
+  currency: string;
+  countryCode: string;
+  locale?: string;
+  methods: string[];
+  successUrl: string;
+  cancelUrl: string;
+}): Record<string, unknown> {
+  const intentId = String(input.intentId || "").trim();
+  const clientSecret = String(input.clientSecret || "").trim();
+  if (!intentId || !clientSecret) {
+    throw new Error("One-off checkout requires intent_id and client_secret.");
+  }
+  if (!input.methods.length) {
+    throw new Error("One-off checkout requires at least one payment method.");
+  }
+
+  return {
+    intent_id: intentId,
+    client_secret: clientSecret,
+    currency: input.currency,
+    country_code: input.countryCode,
+    locale: input.locale || "zh-HK",
+    submitType: "pay",
+    methods: input.methods,
+    successUrl: input.successUrl,
+    cancelUrl: input.cancelUrl,
+  };
+}
+
 export function buildMitHppRedirectProps(input: {
   intentId: string;
   clientSecret: string;

@@ -4,6 +4,7 @@ import {
   buildApplePaySubscribeRequestOptions,
   buildMitHppRedirectProps,
   buildMitPaymentConsentOptions,
+  buildOneoffHppRedirectProps,
   nextMonthlyRecurringStartDate,
   parseTutorCheckoutTerms,
 } from "./airwallex-hpp-mit";
@@ -90,6 +91,22 @@ describe("airwallex-hpp-mit", () => {
       total_billing_cycles: null,
     });
     expect(parseTutorCheckoutTerms('{"payment_amount_type":"FIXED"}')).toBeNull();
+  });
+
+  it("builds one-off HPP props without MIT fields", () => {
+    const props = buildOneoffHppRedirectProps({
+      intentId: "int_wallet",
+      clientSecret: "sec_wallet",
+      currency: "HKD",
+      countryCode: "HK",
+      methods: ["alipayhk"],
+      successUrl: "https://example.com/ok",
+      cancelUrl: "https://example.com/cancel",
+    });
+    expect(props.submitType).toBe("pay");
+    expect(props.methods).toEqual(["alipayhk"]);
+    expect(props).not.toHaveProperty("payment_consent");
+    expect(props).not.toHaveProperty("mode", "recurring");
   });
 
   it("throws when customer_id is missing", () => {

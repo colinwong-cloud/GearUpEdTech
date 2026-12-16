@@ -62,6 +62,7 @@ type AdminConsoleAction =
   | "payment_refund_last_preview"
   | "payment_refund_last_confirm"
   | "payment_status_grant_paid"
+  | "payment_status_hk_wallet_oneoff_set"
   | "stamp_program_settings_get"
   | "stamp_program_settings_set_open"
   | "stamp_gift_list"
@@ -240,6 +241,7 @@ interface PaymentStatusEnquiryResult {
     is_paid: boolean;
     paid_started_at: string | null;
     paid_until: string | null;
+    hk_wallet_oneoff_enabled?: boolean;
   };
   recurring?: {
     consent_captured: boolean;
@@ -2061,6 +2063,7 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
   const [showGrantConfirm, setShowGrantConfirm] = useState(false);
   const [grantShortenAck, setGrantShortenAck] = useState(false);
   const [grantLoading, setGrantLoading] = useState(false);
+  const [walletToggleLoading, setWalletToggleLoading] = useState(false);
 
   const loadMonthlyPaidSummary = useCallback(
     async (month: string) => {
@@ -2294,6 +2297,35 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
       setActionMsg(err instanceof Error ? err.message : "更新付款狀態失敗");
     } finally {
       setGrantLoading(false);
+    }
+  };
+
+  const handleSetHkWalletOneoff = async (enabled: boolean) => {
+    if (!result?.found || !result.parent) {
+      setActionMsg("請先輸入家長電話並查詢");
+      return;
+    }
+    setWalletToggleLoading(true);
+    setActionMsg("");
+    try {
+      const data = await adminConsoleRequest<{
+        ok: boolean;
+        message: string;
+        hk_wallet_oneoff_enabled: boolean;
+      }>(
+        "payment_status_hk_wallet_oneoff_set",
+        {
+          mobile_number: result.parent.mobile_number,
+          enabled,
+        },
+        sessionToken
+      );
+      setActionMsg(data.message || (enabled ? "已開啟" : "已關閉"));
+      await handleSearch();
+    } catch (err) {
+      setActionMsg(err instanceof Error ? err.message : "更新單次錢包付款開關失敗");
+    } finally {
+      setWalletToggleLoading(false);
     }
   };
 
@@ -2587,6 +2619,45 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
           )}
         </div>
       )}
+
+      <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
+        <div>
+          <h3 className="text-sm font-bold text-gray-800">支付寶香港／微信支付（單次付款）</h3>
+          <p className="text-xs text-gray-500 mt-1">
+            僅影響此家長日後結帳是否顯示支付寶香港及微信支付；不會縮短 paid_until，亦不會變更現有自動續費設定。
+          </p>
+        </div>
+        {!result?.found || !result.parent ? (
+          <p className="text-sm text-gray-400">請先輸入家長電話並查詢</p>
+        ) : (
+          <>
+            <div className="rounded-lg border border-gray-100 p-3 text-sm">
+              <p className="text-xs text-gray-500 mb-1">單次錢包付款開關</p>
+              <p className="font-semibold text-gray-800">
+                {result.parent.hk_wallet_oneoff_enabled ? "已開啟" : "已關閉"}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSetHkWalletOneoff(true)}
+                disabled={walletToggleLoading || result.parent.hk_wallet_oneoff_enabled === true}
+                className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {walletToggleLoading ? "處理中..." : "開啟"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSetHkWalletOneoff(false)}
+                disabled={walletToggleLoading || result.parent.hk_wallet_oneoff_enabled !== true}
+                className="px-4 py-2 rounded-lg bg-gray-600 text-white text-sm font-semibold hover:bg-gray-700 disabled:opacity-50"
+              >
+                {walletToggleLoading ? "處理中..." : "關閉"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
 
       <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
         <div>

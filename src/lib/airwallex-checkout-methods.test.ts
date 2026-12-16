@@ -19,10 +19,9 @@ describe("getAirwallexMethodsForSelection", () => {
     ]);
   });
 
-  it("falls back to recurring-safe list for unsupported targeted selection", () => {
-    expect(getAirwallexMethodsForSelection("wechat_pay")).toEqual([
-      ...REQUIRED_AIRWALLEX_ALL_METHODS,
-    ]);
+  it("returns HK wallet methods for parent one-off checkout selection", () => {
+    expect(getAirwallexMethodsForSelection("wechat_pay")).toEqual(["wechatpay"]);
+    expect(getAirwallexMethodsForSelection("alipay_hk")).toEqual(["alipayhk"]);
   });
 });
 

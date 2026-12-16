@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   finalizePaymentByIntent,
   getAirwallexBaseUrl,
+  orderExpectsRecurringMit,
 } from "@/lib/server/payment-finalize";
 
 type AirwallexLoginResponse = {
@@ -137,18 +138,45 @@ export async function POST(req: NextRequest) {
     let consentCaptured = false;
     let recurringLinkageReady = false;
     let paymentMethodType: string | null = null;
+    let expectsRecurringMit = true;
     if (finalized.orderId) {
-      const { data: orderRow } = await supabaseAdmin
+      let orderRow: {
+        mobile_number?: string | null;
+        airwallex_payment_consent_id?: string | null;
+        airwallex_payment_method_id?: string | null;
+        payment_method_type?: string | null;
+        is_recurring_payment?: boolean | null;
+      } | null = null;
+      const richOrderRes = await supabaseAdmin
         .from("parent_payment_orders")
-        .select("mobile_number,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type")
+        .select(
+          "mobile_number,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type,is_recurring_payment"
+        )
         .eq("id", finalized.orderId)
         .maybeSingle();
+      if (richOrderRes.error && /is_recurring_payment/i.test(richOrderRes.error.message)) {
+        const fallbackOrderRes = await supabaseAdmin
+          .from("parent_payment_orders")
+          .select(
+            "mobile_number,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type"
+          )
+          .eq("id", finalized.orderId)
+          .maybeSingle();
+        if (fallbackOrderRes.error) throw fallbackOrderRes.error;
+        orderRow = fallbackOrderRes.data;
+      } else if (richOrderRes.error) {
+        throw richOrderRes.error;
+      } else {
+        orderRow = richOrderRes.data;
+      }
+
+      expectsRecurringMit = orderExpectsRecurringMit(orderRow || {});
       const mobile = String(orderRow?.mobile_number || "").trim();
       paymentMethodType =
         orderRow?.payment_method_type == null
           ? null
           : String(orderRow.payment_method_type).trim() || null;
-      if (mobile) {
+      if (expectsRecurringMit && mobile) {
         const { data: profile } = await supabaseAdmin
           .from("parent_recurring_profiles")
           .select(
@@ -164,10 +192,10 @@ export async function POST(req: NextRequest) {
         );
       }
       // Fallback to order-level linkage if profile row is still catching up.
-      if (!consentCaptured) {
+      if (expectsRecurringMit && !consentCaptured) {
         consentCaptured = Boolean(orderRow?.airwallex_payment_consent_id);
       }
-      if (!recurringLinkageReady) {
+      if (expectsRecurringMit && !recurringLinkageReady) {
         recurringLinkageReady = Boolean(
           orderRow?.airwallex_payment_consent_id &&
             orderRow?.airwallex_payment_method_id &&
@@ -176,7 +204,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (isPaid && !recurringLinkageReady) {
+    if (isPaid && !expectsRecurringMit) {
+      recurringLinkageReady = true;
+    }
+
+    if (isPaid && expectsRecurringMit && !recurringLinkageReady) {
       console.error(
         "[anti-missing][payment][mit-policy] postpay-consent-not-ready",
         JSON.stringify({
@@ -196,6 +228,7 @@ export async function POST(req: NextRequest) {
       consent_captured: consentCaptured,
       recurring_linkage_ready: recurringLinkageReady,
       payment_method_type: paymentMethodType,
+      expects_recurring_mit: expectsRecurringMit,
     });
   } catch (err) {
     return NextResponse.json(
