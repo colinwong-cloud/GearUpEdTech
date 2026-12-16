@@ -2253,6 +2253,46 @@
       ]
     },
     {
+      "id": "admin-parent-paid-status-grant",
+      "month": "2026-12",
+      "category": "payment",
+      "priority": "payment-critical",
+      "title": "Admin complimentary parent paid status grant under payment enquiry",
+      "evidence_commits": [
+        "e250b93"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "src/app/admin/page.tsx",
+          "snippet": "付款狀態更新"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/admin/page.tsx",
+          "snippet": "若 MIT 扣款成功，系統可能會覆寫你剛設定的付款到期日"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/api/admin/console/route.ts",
+          "snippet": "payment_status_grant_paid"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/admin-parent-paid-grant.test.ts"
+        },
+        {
+          "type": "file_exists",
+          "path": "supabase_admin_payment_grant_paid_status.sql"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/server/admin-parent-paid-grant.ts",
+          "snippet": "never paid_started_at"
+        }
+      ]
+    },
+    {
       "id": "subject-select-free-quota-paid-upsell",
       "month": "2026-08",
       "category": "payment",
@@ -4987,7 +5027,7 @@
       "priority": "medium",
       "title": "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
       "evidence_commits": [
-        "5231c81"
+        "06da00f"
       ],
       "checks": [
         {
@@ -5003,17 +5043,42 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T16:08:37.336Z",
+  "generated_at": "2026-12-16T12:22:33.549Z",
   "commit_inventory": [
     {
-      "sha": "4afa8559b17c127a2cc94230f837c97b1afe13a9",
-      "date": "2026-12-10",
-      "summary": "chore: feature contract entry for multiball slow second ball"
+      "sha": "d6f02e33497db4e34f7797dcf7d89e6ff7b89f42",
+      "date": "2026-12-16",
+      "summary": "feat(admin): show next_charge_at on paid grant confirm when recurring active"
     },
     {
-      "sha": "5231c8122d5daca861cec1ef16729f004950f124",
-      "date": "2026-12-10",
-      "summary": "feat(arkanoid): spawn multiball twin at one-fifth source speed"
+      "sha": "08b77f0f27660a4799b3a4756d3500f4b30eaa15",
+      "date": "2026-12-16",
+      "summary": "chore: refresh feature-contract inventory after evidence fix"
+    },
+    {
+      "sha": "78c1d03f665cdb6de83016f11e28b504a521ee29",
+      "date": "2026-12-16",
+      "summary": "chore: fix feature-contract evidence commits (admin grant + arkanoid sha)"
+    },
+    {
+      "sha": "be54d4141ed448edc99a7da8b28bc03723b148bf",
+      "date": "2026-12-16",
+      "summary": "chore: refresh feature-contract for admin parent paid grant"
+    },
+    {
+      "sha": "e32d67c143ea0bffc9280be06da24e78ee2e2212",
+      "date": "2026-12-16",
+      "summary": "fix(admin): always show 付款狀態更新 heading; add smoke test"
+    },
+    {
+      "sha": "e250b9386f22a6190bd513b3d814387c55be6e6c",
+      "date": "2026-12-16",
+      "summary": "feat(admin): add complimentary parent paid status grant (付款狀態更新)"
+    },
+    {
+      "sha": "06da00fbaa3017acb4e74c3be2fccfe4c6ed48f8",
+      "date": "2026-12-11",
+      "summary": "feat(arkanoid): multiball trick brick spawns 5× slower second ball (#270)"
     },
     {
       "sha": "354ad8cce254213fa3576c6e7c81abe60e035b25",
@@ -8257,7 +8322,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 650,
-    "total_feature_rows": 107
+    "total_commits_since_start": 655,
+    "total_feature_rows": 108
   }
 }

@@ -10,6 +10,13 @@ import {
   getCurrentHktMonthKey,
   type PaidTransactionAuditRow,
 } from "@/lib/admin-paid-summary";
+import {
+  defaultParentPaidGrantEndDateHkt,
+  isShorteningParentPaidUntil,
+  paidGrantEndMustBeAfterNow,
+  paidUntilIsoFromHktEndDate,
+  SHORTEN_PAID_UNTIL_ERROR,
+} from "@/lib/admin-parent-paid-grant";
 import { formatTutorUsageCount, tutorPasswordError, tutorRegistrationSourceLabel } from "@/lib/tutor-registration";
 import { GuoyuQuotaMaintainBlock } from "./guoyu-quota-maintain-section";
 import {
@@ -54,6 +61,7 @@ type AdminConsoleAction =
   | "payment_cancel_future_payment"
   | "payment_refund_last_preview"
   | "payment_refund_last_confirm"
+  | "payment_status_grant_paid"
   | "stamp_program_settings_get"
   | "stamp_program_settings_set_open"
   | "stamp_gift_list"
@@ -307,6 +315,13 @@ interface PaymentRefundConfirmResult {
   refund_amount_hkd: number;
   parent_tier: "free" | "paid";
   recurring_status: string;
+}
+
+interface PaymentGrantPaidResult {
+  ok: boolean;
+  mobile_number: string;
+  paid_until: string;
+  message: string;
 }
 
 interface PaymentMonthlyPaidParentRow {
@@ -2042,6 +2057,10 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
   const [monitorLoading, setMonitorLoading] = useState(false);
   const [monitorMsg, setMonitorMsg] = useState("");
   const [recurringMonitor, setRecurringMonitor] = useState<PaymentRecurringMonitorResult | null>(null);
+  const [grantEndDate, setGrantEndDate] = useState(() => defaultParentPaidGrantEndDateHkt());
+  const [showGrantConfirm, setShowGrantConfirm] = useState(false);
+  const [grantShortenAck, setGrantShortenAck] = useState(false);
+  const [grantLoading, setGrantLoading] = useState(false);
 
   const loadMonthlyPaidSummary = useCallback(
     async (month: string) => {
@@ -2101,6 +2120,9 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
     setRefundPreview(null);
     setShowRefundConfirm(false);
     setRefundReason("");
+    setShowGrantConfirm(false);
+    setGrantShortenAck(false);
+    setGrantEndDate(defaultParentPaidGrantEndDateHkt());
     try {
       const data = await adminConsoleRequest<PaymentStatusEnquiryResult>(
         "payment_status_enquiry",
@@ -2212,6 +2234,68 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
 
   const paymentRows = result?.payment?.billed_last_12_months_by_month ?? [];
   const latestRefundStatus = result?.payment?.latest_refund?.status || null;
+
+  const grantPaidUntilPreview = (() => {
+    try {
+      return paidUntilIsoFromHktEndDate(grantEndDate);
+    } catch {
+      return null;
+    }
+  })();
+
+  const grantWouldShorten =
+    result?.parent && grantPaidUntilPreview
+      ? isShorteningParentPaidUntil(result.parent.paid_until, grantPaidUntilPreview)
+      : false;
+
+  const grantRecurringStatus = String(result?.recurring?.recurring_status ?? "").toLowerCase();
+  const grantRecurringActive =
+    grantRecurringStatus === "active" || grantRecurringStatus === "paused";
+  const grantNextChargeAt = result?.recurring?.next_charge_at ?? null;
+
+  const handlePrepareGrant = () => {
+    if (!result?.parent?.mobile_number) return;
+    setActionMsg("");
+    try {
+      if (!grantPaidUntilPreview || !paidGrantEndMustBeAfterNow(grantPaidUntilPreview)) {
+        setActionMsg("付款結束日必須晚於現在");
+        return;
+      }
+      setGrantShortenAck(false);
+      setShowGrantConfirm(true);
+    } catch (err) {
+      setActionMsg(err instanceof Error ? err.message : "日期無效");
+    }
+  };
+
+  const handleConfirmGrant = async () => {
+    if (!result?.parent?.mobile_number || !grantPaidUntilPreview) return;
+    if (grantWouldShorten && !grantShortenAck) {
+      setActionMsg(SHORTEN_PAID_UNTIL_ERROR);
+      return;
+    }
+    setGrantLoading(true);
+    setActionMsg("");
+    try {
+      const data = await adminConsoleRequest<PaymentGrantPaidResult>(
+        "payment_status_grant_paid",
+        {
+          mobile_number: result.parent.mobile_number,
+          end_date_hkt: grantEndDate,
+          acknowledge_shorten: grantShortenAck,
+        },
+        sessionToken
+      );
+      setActionMsg(data.message || "已更新付款狀態");
+      setShowGrantConfirm(false);
+      setGrantShortenAck(false);
+      await handleSearch();
+    } catch (err) {
+      setActionMsg(err instanceof Error ? err.message : "更新付款狀態失敗");
+    } finally {
+      setGrantLoading(false);
+    }
+  };
 
   const handleExportMonthlyPaidCsv = () => {
     if (!monthlySummary || monthlySummary.records.length === 0) {
@@ -2503,6 +2587,125 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
           )}
         </div>
       )}
+
+      <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
+        <div>
+          <h3 className="text-sm font-bold text-gray-800">付款狀態更新</h3>
+          <p className="text-xs text-gray-500 mt-1">
+            為已查詢的家長設定月費有效結束日（不建立付款紀錄、不變更自動續費設定）。預設為今天起計一個月（香港時間）。
+          </p>
+        </div>
+        {!result?.found || !result.parent ? (
+          <p className="text-sm text-gray-400">請先輸入家長電話並查詢，方可更新付款狀態。</p>
+        ) : (
+          <>
+          <div className="grid sm:grid-cols-2 gap-3 text-sm">
+            <div className="rounded-lg border border-gray-100 p-3">
+              <p className="text-xs text-gray-500 mb-1">目前狀態</p>
+              <p className="font-semibold text-gray-800">
+                {result.parent.is_paid ? "月費用戶" : "免費用戶"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-gray-100 p-3">
+              <p className="text-xs text-gray-500 mb-1">當前 paid_until</p>
+              <p className="font-semibold text-gray-800">
+                {result.parent.paid_until ? formatDateTimeDisplay(result.parent.paid_until) : "—"}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-sm text-gray-700 space-y-1">
+              <span className="block text-xs text-gray-500">新的付款結束日（HKT）</span>
+              <input
+                type="date"
+                value={grantEndDate}
+                onChange={(e) => {
+                  setGrantEndDate(e.target.value);
+                  setShowGrantConfirm(false);
+                  setGrantShortenAck(false);
+                  setActionMsg("");
+                }}
+                className="p-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-indigo-400"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => handlePrepareGrant()}
+              disabled={grantLoading || cancelLoading || refundConfirmLoading}
+              className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50"
+            >
+              更新付款狀態
+            </button>
+          </div>
+          {showGrantConfirm && (
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-3">
+              <p className="text-sm font-bold text-indigo-800">確認更新付款狀態</p>
+              <div className="grid sm:grid-cols-2 gap-2 text-sm text-gray-700">
+                <p>家長：{result.parent.mobile_number}</p>
+                <p>
+                  目前狀態：{result.parent.is_paid ? "月費用戶" : "免費用戶"}
+                </p>
+                <p>
+                  目前 paid_until：
+                  {result.parent.paid_until
+                    ? formatDateTimeDisplay(result.parent.paid_until)
+                    : "—"}
+                </p>
+                <p>
+                  新結束日：<span className="font-semibold">{grantEndDate}</span>（HKT 當日 23:59:59 止）
+                </p>
+              </div>
+              {grantRecurringActive && grantNextChargeAt && (
+                <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-lg p-3">
+                  此家長有生效中的自動續費。下次扣款時間：
+                  <span className="font-semibold ml-1">
+                    {formatDateTimeDisplay(grantNextChargeAt)}
+                  </span>
+                  。若 MIT 扣款成功，系統可能會覆寫你剛設定的付款到期日（僅顯示，不會在此變更續費設定）。
+                </p>
+              )}
+              {grantWouldShorten && (
+                <div className="space-y-2">
+                  <p className="text-sm text-amber-800 font-semibold">
+                    所選結束日早於現有 paid_until，確認縮短期間後才會寫入。
+                  </p>
+                  <label className="flex items-start gap-2 text-sm text-gray-800">
+                    <input
+                      type="checkbox"
+                      checked={grantShortenAck}
+                      onChange={(e) => setGrantShortenAck(e.target.checked)}
+                      className="mt-1"
+                    />
+                    <span>我確認要縮短此家長的月費有效期</span>
+                  </label>
+                </div>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleConfirmGrant()}
+                  disabled={grantLoading || (grantWouldShorten && !grantShortenAck)}
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {grantLoading ? "更新中..." : "確認寫入"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGrantConfirm(false);
+                    setGrantShortenAck(false);
+                  }}
+                  disabled={grantLoading}
+                  className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-300 disabled:opacity-50"
+                >
+                  取消
+                </button>
+              </div>
+            </div>
+          )}
+          </>
+        )}
+      </div>
 
       <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1522,6 +1522,30 @@ export const FEATURE_CONTRACT_BASE = {
       ],
     },
     {
+      id: "admin-parent-paid-status-grant",
+      month: "2026-12",
+      category: "payment",
+      priority: "payment-critical",
+      title: "Admin complimentary parent paid status grant under payment enquiry",
+      evidence_commits: ["e250b93"],
+      checks: [
+        { type: "file_contains", path: "src/app/admin/page.tsx", snippet: "付款狀態更新" },
+        {
+          type: "file_contains",
+          path: "src/app/admin/page.tsx",
+          snippet: "若 MIT 扣款成功，系統可能會覆寫你剛設定的付款到期日",
+        },
+        { type: "file_contains", path: "src/app/api/admin/console/route.ts", snippet: "payment_status_grant_paid" },
+        { type: "file_exists", path: "src/lib/admin-parent-paid-grant.test.ts" },
+        { type: "file_exists", path: "supabase_admin_payment_grant_paid_status.sql" },
+        {
+          type: "file_contains",
+          path: "src/lib/server/admin-parent-paid-grant.ts",
+          snippet: "never paid_started_at",
+        },
+      ],
+    },
+    {
       id: "subject-select-free-quota-paid-upsell",
       month: "2026-08",
       category: "payment",
@@ -3011,7 +3035,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "student",
       priority: "medium",
       title: "GearUp Ark — multi power-up spawns 5× slower second ball (Preview)",
-      evidence_commits: ["5231c81"],
+      evidence_commits: ["06da00f"],
       checks: [
         {
           type: "file_contains",

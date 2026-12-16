@@ -59,6 +59,7 @@ import {
 } from "@/lib/server/admin-home-page-notice";
 import { buildGiftCodesExportCsv } from "@/lib/admin-stamp-card";
 import { PENDING_QUESTIONS_SQL_FILE } from "@/lib/pending-questions";
+import { grantParentPaidStatusUntil } from "@/lib/server/admin-parent-paid-grant";
 
 type AdminAction =
   | "search_parent"
@@ -100,6 +101,7 @@ type AdminAction =
   | "payment_cancel_future_payment"
   | "payment_refund_last_preview"
   | "payment_refund_last_confirm"
+  | "payment_status_grant_paid"
   | "tutor_payment_enquiry"
   | "tutor_payment_monitor"
   | "tutor_payment_grant_30"
@@ -3059,6 +3061,39 @@ export async function POST(req: NextRequest) {
             records,
           },
         });
+      }
+      case "payment_status_grant_paid": {
+        const mobile = String(payload.mobile_number ?? payload.p_mobile ?? "").trim();
+        const endDateHkt = String(payload.end_date_hkt ?? payload.end_date ?? "").trim();
+        const acknowledgeShorten = Boolean(
+          payload.acknowledge_shorten ?? payload.acknowledgeShorten
+        );
+        if (!mobile) {
+          return NextResponse.json({ error: "請輸入電話號碼" }, { status: 400 });
+        }
+        try {
+          const data = await grantParentPaidStatusUntil(admin, {
+            mobile,
+            endDateHkt,
+            acknowledgeShorten,
+            adminUser,
+          });
+          return NextResponse.json({
+            data: {
+              ok: true,
+              ...data,
+              message: `已更新付款狀態，有效至 ${data.paid_until}`,
+            },
+          });
+        } catch (grantErr) {
+          const message = grantErr instanceof Error ? grantErr.message : "更新付款狀態失敗";
+          const status = /找不到/.test(message)
+            ? 404
+            : /必須晚於|格式|確認縮短|9999|Preview/.test(message)
+              ? 400
+              : 500;
+          return NextResponse.json({ error: message }, { status });
+        }
       }
       case "payment_cancel_future_payment": {
         await ensurePaymentOpsTables(admin);
