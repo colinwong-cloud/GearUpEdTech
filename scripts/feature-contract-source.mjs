@@ -1527,7 +1527,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "payment",
       priority: "payment-critical",
       title: "Admin complimentary parent paid status grant under payment enquiry",
-      evidence_commits: ["e250b93"],
+      evidence_commits: ["dac6b06"],
       checks: [
         { type: "file_contains", path: "src/app/admin/page.tsx", snippet: "付款狀態更新" },
         {
@@ -1551,7 +1551,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "payment",
       priority: "payment-critical",
       title: "Admin-toggle Alipay HK / WeChat Pay one-off parent checkout",
-      evidence_commits: ["HEAD"],
+      evidence_commits: ["566f349"],
       checks: [
         { type: "file_exists", path: "supabase_parent_hk_wallet_oneoff.sql" },
         { type: "file_exists", path: "src/lib/parent-hk-wallet-oneoff.ts" },
