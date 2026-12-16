@@ -2922,8 +2922,23 @@
       ]
     }
   ],
-  "generated_at": "2026-10-08T05:56:45.054Z",
+  "generated_at": "2026-12-16T12:51:53.699Z",
   "commit_inventory": [
+    {
+      "sha": "bb7c9df45714c25594fbe1db124eb42537592883",
+      "date": "2026-12-16",
+      "summary": "docs: allow Dev merge with Colin's explicit PR approval"
+    },
+    {
+      "sha": "f78191e65535d6926825f641269444345f31f7bd",
+      "date": "2026-10-15",
+      "summary": "docs: add the Grok Bot handover note"
+    },
+    {
+      "sha": "6abc2772e7f4482fb7f9ee1681b584200bdae8eb",
+      "date": "2026-10-08",
+      "summary": "chore: record the company name in the HKSTP brief contract"
+    },
     {
       "sha": "9c7a109d52dd9c2ec0f4c34cf5b929720fe13737",
       "date": "2026-10-08",
@@ -5806,7 +5821,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 576,
+    "total_commits_since_start": 579,
     "total_feature_rows": 65
   }
 }
