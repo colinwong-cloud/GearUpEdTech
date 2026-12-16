@@ -2259,14 +2259,18 @@
       "priority": "payment-critical",
       "title": "Admin complimentary parent paid status grant under payment enquiry",
       "evidence_commits": [
-        "e250b93",
-        "be54d41"
+        "e250b93"
       ],
       "checks": [
         {
           "type": "file_contains",
           "path": "src/app/admin/page.tsx",
           "snippet": "付款狀態更新"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/admin/page.tsx",
+          "snippet": "若 MIT 扣款成功，系統可能會覆寫你剛設定的付款到期日"
         },
         {
           "type": "file_contains",
@@ -5039,8 +5043,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-16T12:20:46.091Z",
+  "generated_at": "2026-12-16T12:22:33.549Z",
   "commit_inventory": [
+    {
+      "sha": "d6f02e33497db4e34f7797dcf7d89e6ff7b89f42",
+      "date": "2026-12-16",
+      "summary": "feat(admin): show next_charge_at on paid grant confirm when recurring active"
+    },
+    {
+      "sha": "08b77f0f27660a4799b3a4756d3500f4b30eaa15",
+      "date": "2026-12-16",
+      "summary": "chore: refresh feature-contract inventory after evidence fix"
+    },
     {
       "sha": "78c1d03f665cdb6de83016f11e28b504a521ee29",
       "date": "2026-12-16",
@@ -8308,7 +8322,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 653,
+    "total_commits_since_start": 655,
     "total_feature_rows": 108
   }
 }
