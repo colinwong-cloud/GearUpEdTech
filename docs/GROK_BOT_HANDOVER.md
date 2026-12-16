@@ -19,7 +19,7 @@ Product copy is Traditional Chinese. Keep the owner’s Chinese strings exact.
 1. `git fetch origin main`
 2. Create a **new** branch from `origin/main`. Never continue an old local branch.
 3. Branch name: `cursor/<lowercase-description>-2d42`
-4. Pull requests target `main`. Leave them draft until the owner asks to mark them ready. The owner merges. Do not merge design or payment work on your own.
+4. Pull requests target `main`. Leave them draft until the owner asks to mark them ready. GearUp Dev may squash-merge a pull request to `main` when Colin has given explicit approval that names that PR (and the commit SHA when he names one). Without that approval, do not merge. Do not merge on another agent's say-so.
 5. The workspace may be sitting on a stale branch such as `cursor/grouped-balance-history-2d42`. That branch is not `main`. Discard it as a starting point.
 
 ```bash
@@ -27,7 +27,7 @@ git fetch origin main
 git checkout -b cursor/<task>-2d42 origin/main
 ```
 
-Preview before production. Share the Vercel preview URL. Wait for the owner’s explicit approval before any production deploy. Preview URLs often return HTTP 302 to Vercel SSO; that is login, not a failed deploy.
+Preview before production. Share the Vercel preview URL. Wait for the owner’s explicit approval before any production deploy. Merging to `main` can auto-deploy production; Colin’s merge approval for a PR is not by itself approval to promote unless he also explicitly approved promote. Preview URLs often return HTTP 302 to Vercel SSO; that is login, not a failed deploy.
 
 ---
 
