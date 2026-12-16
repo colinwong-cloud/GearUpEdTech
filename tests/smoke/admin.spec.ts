@@ -23,6 +23,18 @@ test.describe("Admin smoke", () => {
     await expect(page.getByRole("button", { name: "主頁公告" })).toBeVisible();
   });
 
+  test("付款狀態查詢 includes 付款狀態更新 subsection", async ({ page }) => {
+    await page.goto("/admin");
+
+    await page.getByPlaceholder("帳號").fill(ADMIN_USER);
+    await page.getByPlaceholder("密碼").fill(ADMIN_PASS);
+    await page.getByRole("button", { name: "登入" }).click();
+
+    await page.getByRole("button", { name: "付款狀態查詢" }).click();
+    await expect(page.getByRole("heading", { name: "付款狀態查詢" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "付款狀態更新" })).toBeVisible();
+  });
+
   test("題目管理 shows pending review bulk actions", async ({ page }) => {
     await page.goto("/admin");
 

@@ -2583,14 +2583,17 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
         </div>
       )}
 
-      {result?.found && result.parent && (
-        <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
-          <div>
-            <h3 className="text-sm font-bold text-gray-800">付款狀態更新</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              為已查詢的家長設定月費有效結束日（不建立付款紀錄、不變更自動續費設定）。預設為今天起計一個月（香港時間）。
-            </p>
-          </div>
+      <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
+        <div>
+          <h3 className="text-sm font-bold text-gray-800">付款狀態更新</h3>
+          <p className="text-xs text-gray-500 mt-1">
+            為已查詢的家長設定月費有效結束日（不建立付款紀錄、不變更自動續費設定）。預設為今天起計一個月（香港時間）。
+          </p>
+        </div>
+        {!result?.found || !result.parent ? (
+          <p className="text-sm text-gray-400">請先輸入家長電話並查詢，方可更新付款狀態。</p>
+        ) : (
+          <>
           <div className="grid sm:grid-cols-2 gap-3 text-sm">
             <div className="rounded-lg border border-gray-100 p-3">
               <p className="text-xs text-gray-500 mb-1">目前狀態</p>
@@ -2686,8 +2689,9 @@ function PaymentStatusSection({ sessionToken }: { sessionToken: string }) {
               </div>
             </div>
           )}
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
