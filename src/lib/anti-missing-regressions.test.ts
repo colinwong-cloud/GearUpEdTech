@@ -138,6 +138,10 @@ describe("anti-missing regression guards", () => {
     const sqlSource = readSource("supabase_guoyu_ocr_quota.sql");
     expect(sqlSource).toContain("guoyu_ocr_cap_for_parent");
     expect(sqlSource).toContain("paid_until >= now()");
+
+    const grantSource = readSource("src/lib/server/admin-parent-paid-grant.ts");
+    expect(grantSource).toContain("never paid_started_at");
+    expect(readSource("src/app/admin/page.tsx")).toContain("付款狀態更新");
     expect(sqlSource).toContain("guoyu_ocr_parent_is_tutor");
     const ttsSql = readSource("supabase_guoyu_tts_quota.sql");
     expect(ttsSql).toContain("HOLD");
