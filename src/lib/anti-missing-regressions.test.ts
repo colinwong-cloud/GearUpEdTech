@@ -283,7 +283,12 @@ describe("anti-missing regression guards", () => {
 
     const pageSource = readSource("src/app/page.tsx");
     expect(pageSource).toContain("buildMitHppRedirectProps");
+    expect(pageSource).toContain("buildOneoffHppRedirectProps");
     expect(pageSource).toContain("payment_consent");
+    expect(readSource("src/lib/parent-hk-wallet-oneoff.ts")).toContain(
+      "支付寶香港及微信支付為單次付款，不會自動續費。到期後如需繼續使用，請再次付款。"
+    );
+    expect(readSource("src/app/admin/page.tsx")).toContain("payment_status_hk_wallet_oneoff_set");
     expect(pageSource).toContain("airwallex_customer_id");
     expect(pageSource).toContain("缺少 customer_id");
 

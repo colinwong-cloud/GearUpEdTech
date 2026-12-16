@@ -1527,7 +1527,7 @@ export const FEATURE_CONTRACT_BASE = {
       category: "payment",
       priority: "payment-critical",
       title: "Admin complimentary parent paid status grant under payment enquiry",
-      evidence_commits: ["e250b93"],
+      evidence_commits: ["dac6b06"],
       checks: [
         { type: "file_contains", path: "src/app/admin/page.tsx", snippet: "付款狀態更新" },
         {
@@ -1543,6 +1543,30 @@ export const FEATURE_CONTRACT_BASE = {
           path: "src/lib/server/admin-parent-paid-grant.ts",
           snippet: "never paid_started_at",
         },
+      ],
+    },
+    {
+      id: "parent-hk-wallet-oneoff-checkout",
+      month: "2026-12",
+      category: "payment",
+      priority: "payment-critical",
+      title: "Admin-toggle Alipay HK / WeChat Pay one-off parent checkout",
+      evidence_commits: ["566f349"],
+      checks: [
+        { type: "file_exists", path: "supabase_parent_hk_wallet_oneoff.sql" },
+        { type: "file_exists", path: "src/lib/parent-hk-wallet-oneoff.ts" },
+        { type: "file_exists", path: "src/lib/parent-hk-wallet-oneoff.test.ts" },
+        {
+          type: "file_contains",
+          path: "src/lib/parent-hk-wallet-oneoff.ts",
+          snippet: "支付寶香港及微信支付為單次付款，不會自動續費。到期後如需繼續使用，請再次付款。",
+        },
+        { type: "file_contains", path: "src/app/api/admin/console/route.ts", snippet: "payment_status_hk_wallet_oneoff_set" },
+        { type: "file_contains", path: "src/app/admin/page.tsx", snippet: "請先輸入家長電話並查詢" },
+        { type: "file_contains", path: "src/app/page.tsx", snippet: "buildOneoffHppRedirectProps" },
+        { type: "file_contains", path: "src/lib/server/payment-finalize.ts", snippet: "orderExpectsRecurringMit" },
+        { type: "file_contains", path: "src/app/api/payment/verify/route.ts", snippet: "expects_recurring_mit" },
+        { type: "file_contains", path: "src/app/payment-callback/page.tsx", snippet: "expects_recurring_mit === false" },
       ],
     },
     {

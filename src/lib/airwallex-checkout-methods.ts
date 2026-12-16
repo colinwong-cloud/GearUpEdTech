@@ -9,6 +9,8 @@ const AIRWALLEX_METHOD_MAP: Record<string, readonly string[]> = {
   cards: ["card"],
   apple_pay: ["applepay"],
   google_pay: ["googlepay"],
+  alipay_hk: ["alipayhk"],
+  wechat_pay: ["wechatpay"],
 };
 
 function normalizeMethodToken(value: string): string {

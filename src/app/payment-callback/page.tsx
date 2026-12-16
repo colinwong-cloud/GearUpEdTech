@@ -10,6 +10,7 @@ type VerifyResponse = {
   already_finalized?: boolean;
   consent_captured?: boolean;
   recurring_linkage_ready?: boolean;
+  expects_recurring_mit?: boolean;
   payment_method_type?: string | null;
   error?: string;
 };
@@ -57,7 +58,13 @@ function PaymentCallbackContent() {
         }
         if (payload.paid) {
           setMessage("付款成功，已升級為月費用戶。");
-          if (payload.recurring_linkage_ready) {
+          if (payload.expects_recurring_mit === false) {
+            setDetail(
+              payload.already_finalized
+                ? "此訂單早前已完成處理。會員資格已生效。"
+                : "會員資格已自動生效。此筆為單次付款，到期後如需繼續使用請再次付款。"
+            );
+          } else if (payload.recurring_linkage_ready) {
             setDetail(
               payload.already_finalized
                 ? "此訂單早前已完成處理。下月自動續費授權已就緒。"

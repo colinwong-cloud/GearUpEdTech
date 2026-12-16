@@ -60,6 +60,7 @@ import {
 import { buildGiftCodesExportCsv } from "@/lib/admin-stamp-card";
 import { PENDING_QUESTIONS_SQL_FILE } from "@/lib/pending-questions";
 import { grantParentPaidStatusUntil } from "@/lib/server/admin-parent-paid-grant";
+import { writeParentHkWalletOneoffEnabled } from "@/lib/server/parent-hk-wallet-oneoff";
 
 type AdminAction =
   | "search_parent"
@@ -102,6 +103,7 @@ type AdminAction =
   | "payment_refund_last_preview"
   | "payment_refund_last_confirm"
   | "payment_status_grant_paid"
+  | "payment_status_hk_wallet_oneoff_set"
   | "tutor_payment_enquiry"
   | "tutor_payment_monitor"
   | "tutor_payment_grant_30"
@@ -453,6 +455,7 @@ type ParentRow = {
   subscription_tier: string | null;
   paid_started_at: string | null;
   paid_until: string | null;
+  hk_wallet_oneoff_enabled?: boolean | null;
 };
 
 type RecurringProfileRow = {
@@ -547,13 +550,26 @@ async function ensureTutorReferralTables(admin: AdminClient) {
 }
 
 async function getParentByMobile(admin: AdminClient, mobile: string): Promise<ParentRow | null> {
-  const { data, error } = await admin
+  let response = await admin
     .from("parents")
-    .select("id,mobile_number,parent_name,subscription_tier,paid_started_at,paid_until")
+    .select(
+      "id,mobile_number,parent_name,subscription_tier,paid_started_at,paid_until,hk_wallet_oneoff_enabled"
+    )
     .eq("mobile_number", mobile)
     .maybeSingle();
-  if (error) throw error;
-  return (data as ParentRow | null) ?? null;
+  if (response.error && /hk_wallet_oneoff_enabled/i.test(response.error.message || "")) {
+    response = await admin
+      .from("parents")
+      .select("id,mobile_number,parent_name,subscription_tier,paid_started_at,paid_until")
+      .eq("mobile_number", mobile)
+      .maybeSingle();
+  }
+  if (response.error) throw response.error;
+  const row = (response.data as ParentRow | null) ?? null;
+  if (row && row.hk_wallet_oneoff_enabled == null) {
+    row.hk_wallet_oneoff_enabled = false;
+  }
+  return row;
 }
 
 async function getRecurringProfileByMobile(
@@ -2392,7 +2408,8 @@ export async function POST(req: NextRequest) {
             recurringProfile?.payment_method_type
         );
         const repairIntentId = readString(latestPaidOrder?.airwallex_payment_intent_id);
-        if (isPaidNow && !linkageReadyNow && repairIntentId) {
+        const latestOrderIsOneoff = latestPaidOrder?.is_recurring_payment === false;
+        if (isPaidNow && !linkageReadyNow && repairIntentId && !latestOrderIsOneoff) {
           await finalizePaymentByIntent({
             supabaseAdmin: admin,
             paymentIntentId: repairIntentId,
@@ -2487,6 +2504,7 @@ export async function POST(req: NextRequest) {
               is_paid: isPaidNow,
               paid_started_at: normalizeIsoDateTime(parent.paid_started_at),
               paid_until: paidUntilIso,
+              hk_wallet_oneoff_enabled: parent.hk_wallet_oneoff_enabled === true,
             },
             recurring: {
               consent_captured: consentCaptured,
@@ -3094,6 +3112,39 @@ export async function POST(req: NextRequest) {
               : 500;
           return NextResponse.json({ error: message }, { status });
         }
+      }
+      case "payment_status_hk_wallet_oneoff_set": {
+        const mobile = String(payload.mobile_number ?? payload.p_mobile ?? "").trim();
+        const enabledRaw = payload.enabled ?? payload.hk_wallet_oneoff_enabled;
+        if (!mobile) {
+          return NextResponse.json({ error: "請輸入電話號碼" }, { status: 400 });
+        }
+        if (enabledRaw === undefined || enabledRaw === null) {
+          return NextResponse.json({ error: "請指定開啟或關閉" }, { status: 400 });
+        }
+        const parent = await getParentByMobile(admin, mobile);
+        if (!parent) {
+          return NextResponse.json({ error: "找不到此電話號碼" }, { status: 404 });
+        }
+        const enabled = enabledRaw === true || enabledRaw === "true" || enabledRaw === 1;
+        try {
+          await writeParentHkWalletOneoffEnabled(admin, mobile, enabled);
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : "更新支付寶／微信支付單次付款開關失敗";
+          const status = /尚未套用|9999|Preview/.test(message) ? 400 : 500;
+          return NextResponse.json({ error: message }, { status });
+        }
+        return NextResponse.json({
+          data: {
+            ok: true,
+            mobile_number: mobile,
+            hk_wallet_oneoff_enabled: enabled,
+            message: enabled
+              ? "已開啟此家長的支付寶香港及微信支付單次付款。"
+              : "已關閉此家長的支付寶香港及微信支付單次付款。",
+          },
+        });
       }
       case "payment_cancel_future_payment": {
         await ensurePaymentOpsTables(admin);

@@ -2259,7 +2259,7 @@
       "priority": "payment-critical",
       "title": "Admin complimentary parent paid status grant under payment enquiry",
       "evidence_commits": [
-        "e250b93"
+        "dac6b06"
       ],
       "checks": [
         {
@@ -2289,6 +2289,65 @@
           "type": "file_contains",
           "path": "src/lib/server/admin-parent-paid-grant.ts",
           "snippet": "never paid_started_at"
+        }
+      ]
+    },
+    {
+      "id": "parent-hk-wallet-oneoff-checkout",
+      "month": "2026-12",
+      "category": "payment",
+      "priority": "payment-critical",
+      "title": "Admin-toggle Alipay HK / WeChat Pay one-off parent checkout",
+      "evidence_commits": [
+        "566f349"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "supabase_parent_hk_wallet_oneoff.sql"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/parent-hk-wallet-oneoff.ts"
+        },
+        {
+          "type": "file_exists",
+          "path": "src/lib/parent-hk-wallet-oneoff.test.ts"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/parent-hk-wallet-oneoff.ts",
+          "snippet": "支付寶香港及微信支付為單次付款，不會自動續費。到期後如需繼續使用，請再次付款。"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/api/admin/console/route.ts",
+          "snippet": "payment_status_hk_wallet_oneoff_set"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/admin/page.tsx",
+          "snippet": "請先輸入家長電話並查詢"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/page.tsx",
+          "snippet": "buildOneoffHppRedirectProps"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/lib/server/payment-finalize.ts",
+          "snippet": "orderExpectsRecurringMit"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/api/payment/verify/route.ts",
+          "snippet": "expects_recurring_mit"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/app/payment-callback/page.tsx",
+          "snippet": "expects_recurring_mit === false"
         }
       ]
     },
@@ -5043,37 +5102,27 @@
       ]
     }
   ],
-  "generated_at": "2026-12-16T12:22:33.549Z",
+  "generated_at": "2026-12-16T13:46:18.361Z",
   "commit_inventory": [
     {
-      "sha": "d6f02e33497db4e34f7797dcf7d89e6ff7b89f42",
+      "sha": "5d7a5c9ffc521541d29de0e93d1940766eec897d",
       "date": "2026-12-16",
-      "summary": "feat(admin): show next_charge_at on paid grant confirm when recurring active"
+      "summary": "chore: refresh feature-contract for parent HK wallet one-off"
     },
     {
-      "sha": "08b77f0f27660a4799b3a4756d3500f4b30eaa15",
+      "sha": "bfa7cd80276adc3ef3ffdfe36e96c2507a25ef77",
       "date": "2026-12-16",
-      "summary": "chore: refresh feature-contract inventory after evidence fix"
+      "summary": "chore: align feature-contract evidence commits for wallet one-off"
     },
     {
-      "sha": "78c1d03f665cdb6de83016f11e28b504a521ee29",
+      "sha": "566f349313ed141cd79de2ea1dd48489a30de06a",
       "date": "2026-12-16",
-      "summary": "chore: fix feature-contract evidence commits (admin grant + arkanoid sha)"
+      "summary": "feat: admin-toggle parent Alipay HK and WeChat Pay one-off checkout"
     },
     {
-      "sha": "be54d4141ed448edc99a7da8b28bc03723b148bf",
+      "sha": "dac6b06c0f7682db3b70b1ee501fd72e818f8d70",
       "date": "2026-12-16",
-      "summary": "chore: refresh feature-contract for admin parent paid grant"
-    },
-    {
-      "sha": "e32d67c143ea0bffc9280be06da24e78ee2e2212",
-      "date": "2026-12-16",
-      "summary": "fix(admin): always show 付款狀態更新 heading; add smoke test"
-    },
-    {
-      "sha": "e250b9386f22a6190bd513b3d814387c55be6e6c",
-      "date": "2026-12-16",
-      "summary": "feat(admin): add complimentary parent paid status grant (付款狀態更新)"
+      "summary": "feat(admin): 付款狀態更新 — complimentary parent paid grant (preview) (#272)"
     },
     {
       "sha": "06da00fbaa3017acb4e74c3be2fccfe4c6ed48f8",
@@ -8322,7 +8371,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 655,
-    "total_feature_rows": 108
+    "total_commits_since_start": 653,
+    "total_feature_rows": 109
   }
 }

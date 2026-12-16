@@ -42,7 +42,14 @@ type PaymentOrderRow = {
   airwallex_payment_method_id: string | null;
   payment_method_type: string | null;
   airwallex_payment_intent_id: string | null;
+  is_recurring_payment?: boolean | null;
 };
+
+export function orderExpectsRecurringMit(order: {
+  is_recurring_payment?: boolean | null;
+}): boolean {
+  return order.is_recurring_payment !== false;
+}
 
 type AirwallexFailureDetails = {
   code?: string;
@@ -806,35 +813,51 @@ export async function getLatestAirwallexPaymentAttemptByIntent({
   return attempts[0] ?? null;
 }
 
+const PAYMENT_ORDER_SELECT_FIELDS =
+  "id,parent_id,mobile_number,merchant_order_id,status,finalized_at,final_amount_hkd,airwallex_customer_id,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type,airwallex_payment_intent_id,is_recurring_payment";
+
+function isMissingIsRecurringPaymentColumnError(message: string): boolean {
+  return /is_recurring_payment|42703|does not exist/i.test(message || "");
+}
+
 async function getOrderByReference(
   supabaseAdmin: SupabaseClient,
   paymentIntentId: string | null,
   merchantOrderId: string | null
 ): Promise<PaymentOrderRow | null> {
-  if (paymentIntentId) {
-    const { data, error } = await supabaseAdmin
+  const queryOrder = async (filter: { column: string; value: string }) => {
+    const richResponse = await supabaseAdmin
       .from("parent_payment_orders")
-      .select(
-        "id,parent_id,mobile_number,merchant_order_id,status,finalized_at,final_amount_hkd,airwallex_customer_id,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type,airwallex_payment_intent_id"
-      )
-      .eq("airwallex_payment_intent_id", paymentIntentId)
+      .select(PAYMENT_ORDER_SELECT_FIELDS)
+      .eq(filter.column, filter.value)
       .order("created_at", { ascending: false })
       .limit(1);
-    if (error) throw error;
-    if (data && data[0]) return data[0] as PaymentOrderRow;
+    if (richResponse.error && isMissingIsRecurringPaymentColumnError(richResponse.error.message)) {
+      const fallbackResponse = await supabaseAdmin
+        .from("parent_payment_orders")
+        .select(
+          "id,parent_id,mobile_number,merchant_order_id,status,finalized_at,final_amount_hkd,airwallex_customer_id,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type,airwallex_payment_intent_id"
+        )
+        .eq(filter.column, filter.value)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (fallbackResponse.error) throw fallbackResponse.error;
+      return (fallbackResponse.data?.[0] as PaymentOrderRow | undefined) ?? null;
+    }
+    if (richResponse.error) throw richResponse.error;
+    return (richResponse.data?.[0] as PaymentOrderRow | undefined) ?? null;
+  };
+
+  if (paymentIntentId) {
+    const row = await queryOrder({
+      column: "airwallex_payment_intent_id",
+      value: paymentIntentId,
+    });
+    if (row) return row;
   }
 
   if (merchantOrderId) {
-    const { data, error } = await supabaseAdmin
-      .from("parent_payment_orders")
-      .select(
-        "id,parent_id,mobile_number,merchant_order_id,status,finalized_at,final_amount_hkd,airwallex_customer_id,airwallex_payment_consent_id,airwallex_payment_method_id,payment_method_type,airwallex_payment_intent_id"
-      )
-      .eq("merchant_order_id", merchantOrderId)
-      .order("created_at", { ascending: false })
-      .limit(1);
-    if (error) throw error;
-    if (data && data[0]) return data[0] as PaymentOrderRow;
+    return queryOrder({ column: "merchant_order_id", value: merchantOrderId });
   }
 
   return null;
@@ -930,7 +953,8 @@ export async function verifyAndFinalizeParentPayment({
       buildSnapshotFromAttempt(attempt, intent),
       order
     );
-    if (isPaid && !snapshotHasRecurringLinkage(snapshot)) {
+    const expectsRecurringMit = orderExpectsRecurringMit(order);
+    if (isPaid && expectsRecurringMit && !snapshotHasRecurringLinkage(snapshot)) {
       for (let i = 0; i < 3; i += 1) {
         const refreshedIntent = await getAirwallexPaymentIntent({
           baseUrl,
@@ -954,7 +978,12 @@ export async function verifyAndFinalizeParentPayment({
         if (i < 2) await sleep(800);
       }
     }
-    if (isPaid && !snapshotHasRecurringLinkage(snapshot) && snapshot.paymentConsentId) {
+    if (
+      isPaid &&
+      expectsRecurringMit &&
+      !snapshotHasRecurringLinkage(snapshot) &&
+      snapshot.paymentConsentId
+    ) {
       const consent = await getAirwallexPaymentConsent({
         baseUrl,
         accessToken,
@@ -962,7 +991,7 @@ export async function verifyAndFinalizeParentPayment({
       });
       snapshot = mergeSnapshotWithConsentFallback(snapshot, consent);
     }
-    if (isPaid && !snapshotHasRecurringLinkage(snapshot)) {
+    if (isPaid && expectsRecurringMit && !snapshotHasRecurringLinkage(snapshot)) {
       snapshot = await enrichSnapshotWithCustomerConsentList({
         baseUrl,
         accessToken,
@@ -978,7 +1007,7 @@ export async function verifyAndFinalizeParentPayment({
       readString(attempt?.id) || paymentAttemptId,
       snapshot
     );
-    if (isPaid) {
+    if (isPaid && expectsRecurringMit) {
       await upsertRecurringProfile(supabaseAdmin, order, snapshot);
     }
   } catch (error) {
@@ -1116,7 +1145,8 @@ export async function finalizePaymentByIntent({
       buildSnapshotFromAttempt(attempt, intent),
       order
     );
-    if (paid && !snapshotHasRecurringLinkage(snapshot) && canQueryAirwallex) {
+    const expectsRecurringMit = orderExpectsRecurringMit(order);
+    if (paid && expectsRecurringMit && !snapshotHasRecurringLinkage(snapshot) && canQueryAirwallex) {
       const context = await ensureAirwallexContext();
       if (context) {
         for (let i = 0; i < 3; i += 1) {
@@ -1173,7 +1203,7 @@ export async function finalizePaymentByIntent({
       readString(attempt?.id) || normalizedAttemptId,
       snapshot
     );
-    if (paid) {
+    if (paid && expectsRecurringMit) {
       await upsertRecurringProfile(supabaseAdmin, order, snapshot);
     }
   } catch (error) {

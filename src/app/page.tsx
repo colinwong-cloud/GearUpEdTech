@@ -105,8 +105,13 @@ import {
 import {
   buildApplePaySubscribeRequestOptions,
   buildMitHppRedirectProps,
+  buildOneoffHppRedirectProps,
   type MitRecurringTermsOfUse,
 } from "@/lib/airwallex-hpp-mit";
+import {
+  PARENT_HK_WALLET_ONEOFF_REMARK,
+  type ParentHkWalletCheckoutMethod,
+} from "@/lib/parent-hk-wallet-oneoff";
 const MAX_SHORT_ANSWER = 2;
 const MAX_IMAGE = 1;
 const SUPABASE_PAGE_SIZE = 1000;
@@ -663,6 +668,7 @@ interface ParentTierStatus {
   is_paid: boolean;
   paid_until?: string | null;
   tier_label: string;
+  hk_wallet_oneoff_enabled?: boolean;
 }
 
 interface DiscountValidationResult {
@@ -1054,6 +1060,7 @@ export default function QuizApp() {
           is_paid: Boolean(result.is_paid),
           paid_until: result.paid_until ?? null,
           tier_label: result.tier_label || (result.is_paid ? "月費用戶" : "免費用戶"),
+          hk_wallet_oneoff_enabled: result.hk_wallet_oneoff_enabled === true,
         });
       }
     } catch {
@@ -6714,6 +6721,9 @@ function PaymentScreen({
   const [processing, setProcessing] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [sdkReady, setSdkReady] = useState(() => hasAirwallexSdk());
+  const [walletProcessing, setWalletProcessing] = useState<
+    ParentHkWalletCheckoutMethod | null
+  >(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -6735,6 +6745,8 @@ function PaymentScreen({
       window.clearTimeout(timeoutId);
     };
   }, []);
+
+  const hkWalletOneoffEnabled = tierStatus.hk_wallet_oneoff_enabled === true;
 
   const originalPrice = MONTHLY_PAID_PRICE_HKD;
   const discountPercent = discount?.valid ? discount.discount_percent : 0;
@@ -6783,21 +6795,15 @@ function PaymentScreen({
     }
   }, [termsText, loadingTerms]);
 
-  const handleConfirm = useCallback(async () => {
-    if (!agreed) {
-      setMsg("請先同意付款條款。");
-      return;
-    }
-    setProcessing(true);
-    setMsg(null);
-    try {
+  const startHostedCheckout = useCallback(
+    async (paymentMethodSelection: string) => {
       const res = await fetch("/api/payment/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mobile_number: mobileNumber.trim(),
           discount_code: discount?.valid ? discount.code : null,
-          payment_method: "all",
+          payment_method: paymentMethodSelection,
         }),
       });
       const payload = (await res.json()) as {
@@ -6826,6 +6832,8 @@ function PaymentScreen({
         message?: string;
         paid?: boolean;
         error?: string;
+        expects_recurring_mit?: boolean;
+        hpp_oneoff?: boolean;
       };
       if (!res.ok) throw new Error(payload.error || "未能建立付款訂單");
       if (payload.paid) {
@@ -6897,6 +6905,32 @@ function PaymentScreen({
           // Browser/OS only affects which wallet buttons Airwallex shows.
           // MIT consent fields are always passed below for every browser.
         }
+        const isOneoffCheckout =
+          payload.mode === "oneoff" ||
+          payload.hpp_oneoff === true ||
+          payload.expects_recurring_mit === false;
+        const successUrl = `${appBaseUrl}/payment-callback?result=success&mobile=${encodeURIComponent(
+          mobileNumber.trim()
+        )}&intent_id=${encodeURIComponent(resolvedIntentId)}`;
+        const cancelUrl = `${appBaseUrl}/payment-callback?result=cancel&mobile=${encodeURIComponent(
+          mobileNumber.trim()
+        )}&intent_id=${encodeURIComponent(resolvedIntentId)}`;
+        const payments = await resolveAirwallexPaymentsApi(resolvedAirwallexEnv);
+        if (isOneoffCheckout) {
+          payments.redirectToCheckout(
+            buildOneoffHppRedirectProps({
+              intentId: resolvedIntentId,
+              clientSecret: resolvedClientSecret,
+              currency: resolvedCurrency,
+              countryCode: resolvedCountryCode,
+              locale: resolvedLocale,
+              methods,
+              successUrl,
+              cancelUrl,
+            })
+          );
+          return;
+        }
         const applePayRequestOptions = methods.includes("applepay")
           ? buildApplePaySubscribeRequestOptions({
               countryCode: resolvedCountryCode,
@@ -6913,7 +6947,6 @@ function PaymentScreen({
           payload.payment_consent?.terms_of_use ||
           payload.recurring_terms_of_use ||
           null;
-        const payments = await resolveAirwallexPaymentsApi(resolvedAirwallexEnv);
         // Critical: HPP must receive mode/customer_id/payment_consent or Apple Pay
         // can succeed without a VERIFIED merchant-scheduled consent (#135/#136 gap).
         payments.redirectToCheckout(
@@ -6927,12 +6960,8 @@ function PaymentScreen({
             methods,
             termsOfUse,
             applePayRequestOptions,
-            successUrl: `${appBaseUrl}/payment-callback?result=success&mobile=${encodeURIComponent(
-              mobileNumber.trim()
-            )}&intent_id=${encodeURIComponent(resolvedIntentId)}`,
-            cancelUrl: `${appBaseUrl}/payment-callback?result=cancel&mobile=${encodeURIComponent(
-              mobileNumber.trim()
-            )}&intent_id=${encodeURIComponent(resolvedIntentId)}`,
+            successUrl,
+            cancelUrl,
           })
         );
         return;
@@ -6953,14 +6982,46 @@ function PaymentScreen({
         return;
       }
       setMsg(payload.message || "已建立付款訂單，請稍後再試。");
+    },
+    [discount, finalAmount, mobileNumber, onPaid]
+  );
+
+  const handleConfirm = useCallback(async () => {
+    if (!agreed) {
+      setMsg("請先同意付款條款。");
+      return;
+    }
+    setProcessing(true);
+    setMsg(null);
+    try {
+      await startHostedCheckout("all");
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "付款流程發生錯誤");
     } finally {
       setProcessing(false);
     }
-  }, [agreed, discount, finalAmount, mobileNumber, onPaid]);
+  }, [agreed, startHostedCheckout]);
 
-  const canPay = agreed && !processing && !validatingCode;
+  const handleWalletCheckout = useCallback(
+    async (walletMethod: ParentHkWalletCheckoutMethod) => {
+      if (!agreed) {
+        setMsg("請先同意付款條款。");
+        return;
+      }
+      setWalletProcessing(walletMethod);
+      setMsg(null);
+      try {
+        await startHostedCheckout(walletMethod);
+      } catch (err) {
+        setMsg(err instanceof Error ? err.message : "付款流程發生錯誤");
+      } finally {
+        setWalletProcessing(null);
+      }
+    },
+    [agreed, startHostedCheckout]
+  );
+
+  const canPay = agreed && !processing && !walletProcessing && !validatingCode;
   return (
     <div className="min-h-screen bg-white/60 backdrop-blur-sm py-8 px-4" onContextMenu={preventContextMenu}>
       <Script
@@ -7025,6 +7086,41 @@ function PaymentScreen({
           <p className="mt-4 text-xs text-gray-500">
             付款方式將於 Airwallex 付款頁面中選擇。
           </p>
+
+          {hkWalletOneoffEnabled && (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-3">
+              <p className="text-sm font-semibold text-gray-800">支付寶香港／微信支付（單次付款）</p>
+              <p className="text-xs text-amber-900 leading-relaxed">
+                {PARENT_HK_WALLET_ONEOFF_REMARK}
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => void handleWalletCheckout("alipay_hk")}
+                  disabled={!canPay}
+                  className={`rounded-xl px-4 py-3 text-sm font-semibold ${
+                    canPay
+                      ? "bg-sky-600 text-white hover:bg-sky-700"
+                      : "bg-gray-200 text-gray-400"
+                  }`}
+                >
+                  {walletProcessing === "alipay_hk" ? "處理中..." : "支付寶香港付款"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleWalletCheckout("wechat_pay")}
+                  disabled={!canPay}
+                  className={`rounded-xl px-4 py-3 text-sm font-semibold ${
+                    canPay
+                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                      : "bg-gray-200 text-gray-400"
+                  }`}
+                >
+                  {walletProcessing === "wechat_pay" ? "處理中..." : "微信支付付款"}
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="mt-4 rounded-xl border border-gray-200 p-3">
             <label className="flex items-start gap-2 text-sm text-gray-700">

@@ -6,6 +6,11 @@ import {
   enforceRecurringCheckoutMethods,
   getAirwallexMethodsForSelection,
 } from "@/lib/airwallex-checkout-methods";
+import {
+  isParentHkWalletCheckoutMethod,
+  parentHkWalletAirwallexMethod,
+} from "@/lib/parent-hk-wallet-oneoff";
+import { readParentHkWalletOneoffEnabled } from "@/lib/server/parent-hk-wallet-oneoff";
 
 const DEFAULT_AIRWALLEX_BASE = "https://api.airwallex.com";
 const DEFAULT_AIRWALLEX_CHECKOUT_LOCALE = "zh-HK";
@@ -885,6 +890,127 @@ export async function POST(req: Request) {
     const airwallexBase = getAirwallexBaseUrl();
     const airwallexEnv = getAirwallexEnvByBaseUrl(airwallexBase);
     const accessToken = await getAirwallexAccessToken(airwallexBase);
+
+    if (isParentHkWalletCheckoutMethod(paymentMethod)) {
+      const walletEnabled = await readParentHkWalletOneoffEnabled(supabase, mobile);
+      if (!walletEnabled) {
+        return NextResponse.json(
+          { error: "此帳戶未開放支付寶香港或微信支付單次付款。" },
+          { status: 403 }
+        );
+      }
+
+      const effectiveMethods = [parentHkWalletAirwallexMethod(paymentMethod)];
+      const customerId = await getOrCreateAirwallexCustomerId({
+        airwallexBase,
+        accessToken,
+        mobile,
+        email: readString(parentRecord?.email),
+      });
+
+      const createIntentRes = await fetch(`${airwallexBase}/api/v1/pa/payment_intents/create`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          amount: finalAmount,
+          currency: "HKD",
+          merchant_order_id: merchantOrderId,
+          request_id: requestId,
+          customer_id: customerId,
+          metadata: {
+            merchant_order_id: merchantOrderId,
+            request_id: requestId,
+            mobile_number: mobile,
+            payment_method: paymentMethod,
+            discount_code: discountCodeApplied,
+            checkout_flow: "parent_hk_wallet_oneoff",
+            recurring_enabled: false,
+            allowed_checkout_methods: effectiveMethods.join(","),
+          },
+        }),
+        cache: "no-store",
+      });
+      const createIntentBody = await readApiBody(createIntentRes);
+      const createIntentPayload = (createIntentBody.json || {}) as {
+        id?: string;
+        client_secret?: string;
+      };
+      if (!createIntentRes.ok || !createIntentPayload.id || !createIntentPayload.client_secret) {
+        throw new Error(
+          formatAirwallexError({
+            action: "payment_intents/create",
+            status: createIntentRes.status,
+            body: createIntentBody,
+          })
+        );
+      }
+
+      const resolvedIntentId = createIntentPayload.id;
+      const checkoutPayload = {
+        flow: "intent_oneoff",
+        mode: "oneoff",
+        locale: checkoutLocale,
+        customer_id: customerId,
+        intent: createIntentPayload,
+        payment_method: paymentMethod,
+        methods: effectiveMethods,
+        currency: "HKD",
+        country_code: "HK",
+      };
+
+      const { error: insertErr } = await insertParentPaymentOrder(supabase, {
+        parent_id: parentRecord?.id ?? null,
+        mobile_number: mobile,
+        merchant_order_id: merchantOrderId,
+        request_id: requestId,
+        amount_hkd: PRICE_HKD,
+        discount_code: discountCodeApplied,
+        discount_percent: discountPercent,
+        final_amount_hkd: finalAmount,
+        payment_method: paymentMethod,
+        status: "created",
+        payment_started_at: new Date().toISOString(),
+        is_recurring_payment: false,
+        airwallex_customer_id: customerId,
+        airwallex_payment_intent_id: resolvedIntentId,
+        raw_response: {
+          checkout: checkoutPayload,
+        },
+      });
+      if (insertErr) {
+        return NextResponse.json({ error: insertErr.message }, { status: 500 });
+      }
+
+      const oneoffDiagnostics = await getAirwallexMethodAvailabilityDiagnostics({
+        airwallexBase,
+        accessToken,
+        transactionCurrency: "HKD",
+        countryCode: "HK",
+        transactionMode: "oneoff",
+      });
+
+      return NextResponse.json({
+        intent_id: resolvedIntentId,
+        client_secret: createIntentPayload.client_secret,
+        payment_method: paymentMethod,
+        methods: effectiveMethods,
+        currency: "HKD",
+        country_code: "HK",
+        final_amount_hkd: finalAmount,
+        mode: "oneoff",
+        customer_id: customerId,
+        airwallex_env: airwallexEnv,
+        airwallex_locale: checkoutLocale,
+        airwallex_available_methods: oneoffDiagnostics.availableMethods,
+        hpp_oneoff: true,
+        expects_recurring_mit: false,
+      });
+    }
+
     const recurringMethodDiagnostics = await getAirwallexMethodAvailabilityDiagnostics({
       airwallexBase,
       accessToken,
@@ -1124,6 +1250,7 @@ export async function POST(req: Request) {
       mit_enforced: true,
       mit_policy_version: MIT_POLICY_VERSION,
       hpp_mit_fields_required: true,
+      expects_recurring_mit: true,
     });
   } catch (err) {
     return NextResponse.json(
