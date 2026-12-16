@@ -5102,8 +5102,18 @@
       ]
     }
   ],
-  "generated_at": "2026-12-16T13:44:07.037Z",
+  "generated_at": "2026-12-16T13:46:18.361Z",
   "commit_inventory": [
+    {
+      "sha": "5d7a5c9ffc521541d29de0e93d1940766eec897d",
+      "date": "2026-12-16",
+      "summary": "chore: refresh feature-contract for parent HK wallet one-off"
+    },
+    {
+      "sha": "bfa7cd80276adc3ef3ffdfe36e96c2507a25ef77",
+      "date": "2026-12-16",
+      "summary": "chore: align feature-contract evidence commits for wallet one-off"
+    },
     {
       "sha": "566f349313ed141cd79de2ea1dd48489a30de06a",
       "date": "2026-12-16",
@@ -8361,7 +8371,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 651,
+    "total_commits_since_start": 653,
     "total_feature_rows": 109
   }
 }
