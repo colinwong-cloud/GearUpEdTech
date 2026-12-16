@@ -5039,8 +5039,13 @@
       ]
     }
   ],
-  "generated_at": "2026-12-16T12:18:30.852Z",
+  "generated_at": "2026-12-16T12:20:46.091Z",
   "commit_inventory": [
+    {
+      "sha": "78c1d03f665cdb6de83016f11e28b504a521ee29",
+      "date": "2026-12-16",
+      "summary": "chore: fix feature-contract evidence commits (admin grant + arkanoid sha)"
+    },
     {
       "sha": "be54d4141ed448edc99a7da8b28bc03723b148bf",
       "date": "2026-12-16",
@@ -8303,7 +8308,7 @@
     }
   ],
   "inventory_stats": {
-    "total_commits_since_start": 652,
+    "total_commits_since_start": 653,
     "total_feature_rows": 108
   }
 }
